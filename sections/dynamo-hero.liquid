@@ -1,0 +1,686 @@
+{% comment %}
+  Dynamo Hero Section
+  - Separate mobile/desktop background images
+  - Sale badge with customizable text
+  - Two-line headline with highlight color
+  - Trust badges
+  - Primary and secondary CTA buttons
+{% endcomment %}
+
+{{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
+
+<style>
+  .dynamo-hero {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Mobile Hero */
+  .dynamo-hero__mobile {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    aspect-ratio: 5/9;
+    min-height: 100vh;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__mobile {
+      display: none;
+    }
+  }
+
+  /* Desktop Hero */
+  .dynamo-hero__desktop {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__desktop {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      aspect-ratio: 2/1;
+      min-height: 600px;
+    }
+  }
+
+  /* Background Image */
+  .dynamo-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .dynamo-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent, rgba(0,0,0,0.7));
+    z-index: 1;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__overlay {
+      background: linear-gradient(to bottom, rgba(0,0,0,0.4), transparent, rgba(0,0,0,0.6));
+    }
+  }
+
+  /* Content Container */
+  .dynamo-hero__content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .dynamo-hero__top {
+    padding-top: 5rem;
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__top {
+      padding-top: 4rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dynamo-hero__top {
+      padding-top: 5rem;
+    }
+  }
+
+  .dynamo-hero__bottom {
+    margin-top: auto;
+    padding-bottom: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__bottom {
+      padding-bottom: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dynamo-hero__bottom {
+      padding-bottom: 3rem;
+    }
+  }
+
+  /* Sale Badge */
+  .dynamo-hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background-color: var(--dynamo-secondary);
+    color: white;
+    border-radius: var(--dynamo-radius-full);
+    box-shadow: var(--dynamo-shadow-bold);
+    border: 1px solid rgba(255,255,255,0.2);
+    margin-bottom: 1rem;
+  }
+
+  .dynamo-hero__badge-text {
+    font-size: var(--dynamo-font-size-xs);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__badge {
+      padding: 0.5rem 1.25rem;
+    }
+
+    .dynamo-hero__badge-text {
+      font-size: var(--dynamo-font-size-sm);
+    }
+  }
+
+  /* Headline */
+  .dynamo-hero__headline {
+    color: white;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+
+  .dynamo-hero__headline-highlight {
+    display: block;
+    color: var(--dynamo-secondary);
+    font-size: var(--dynamo-font-size-4xl);
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+
+  .dynamo-hero__headline-main {
+    font-size: var(--dynamo-font-size-3xl);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__headline-highlight {
+      font-size: var(--dynamo-font-size-6xl);
+    }
+
+    .dynamo-hero__headline-main {
+      font-size: var(--dynamo-font-size-4xl);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dynamo-hero__headline-highlight {
+      font-size: 4.5rem;
+    }
+
+    .dynamo-hero__headline-main {
+      font-size: var(--dynamo-font-size-5xl);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .dynamo-hero__headline-main {
+      font-size: var(--dynamo-font-size-6xl);
+    }
+  }
+
+  /* Trust Badges */
+  .dynamo-hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    border-radius: var(--dynamo-radius-lg);
+    border: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__trust {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+    }
+  }
+
+  .dynamo-hero__trust-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__trust-item {
+      padding: 0.5rem 1rem;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      border-radius: var(--dynamo-radius-xl);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+  }
+
+  .dynamo-hero__trust-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--dynamo-accent);
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__trust-icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .dynamo-hero__trust-text {
+    font-size: var(--dynamo-font-size-xs);
+    font-weight: 700;
+    color: white;
+  }
+
+  .dynamo-hero__trust-subtext {
+    font-size: 10px;
+    color: rgba(255,255,255,0.7);
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__trust-subtext {
+      display: block;
+    }
+  }
+
+  .dynamo-hero__trust-divider {
+    color: rgba(255,255,255,0.6);
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__trust-divider {
+      display: none;
+    }
+  }
+
+  /* CTA Buttons */
+  .dynamo-hero__cta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__cta {
+      flex-direction: row;
+      justify-content: center;
+      gap: 1rem;
+    }
+  }
+
+  .dynamo-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    font-family: var(--dynamo-font-family);
+    font-size: var(--dynamo-font-size-base);
+    font-weight: 900;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: var(--dynamo-radius-md);
+    transition: all var(--dynamo-transition-base);
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hero__btn {
+      width: auto;
+      border-radius: var(--dynamo-radius-md);
+    }
+  }
+
+  .dynamo-hero__btn:hover {
+    transform: scale(1.05);
+  }
+
+  .dynamo-hero__btn--primary {
+    background-color: var(--dynamo-secondary);
+    color: white;
+    box-shadow: var(--dynamo-shadow-coral);
+  }
+
+  .dynamo-hero__btn--primary:hover {
+    background-color: rgba(255, 107, 107, 0.9);
+  }
+
+  .dynamo-hero__btn--secondary {
+    background-color: hsl(45, 100%, 51%);
+    color: black;
+    border: 2px solid hsl(45, 100%, 51%);
+  }
+
+  .dynamo-hero__btn--secondary:hover {
+    background-color: hsl(45, 100%, 45%);
+  }
+
+  .dynamo-hero__btn-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Placeholder for missing images */
+  .dynamo-hero__placeholder {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--dynamo-primary) 0%, #2a2a4e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dynamo-hero__placeholder-text {
+    color: rgba(255,255,255,0.3);
+    font-size: var(--dynamo-font-size-lg);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+</style>
+
+<section class="dynamo-section dynamo-hero" data-section-id="{{ section.id }}">
+  {%- comment -%} Mobile Version {%- endcomment -%}
+  <div class="dynamo-hero__mobile">
+    {%- if section.settings.mobile_image != blank -%}
+      <div class="dynamo-hero__bg" style="background-image: url('{{ section.settings.mobile_image | image_url: width: 1200 }}');"></div>
+    {%- else -%}
+      <div class="dynamo-hero__placeholder">
+        <span class="dynamo-hero__placeholder-text">Upload Mobile Hero Image</span>
+      </div>
+    {%- endif -%}
+    <div class="dynamo-hero__overlay"></div>
+
+    <div class="dynamo-hero__content dynamo-container">
+      <div class="dynamo-hero__top">
+        <div class="dynamo-hero__inner" style="max-width: 64rem; margin: 0 auto;">
+          {%- if section.settings.badge_text != blank -%}
+            <div class="dynamo-hero__badge dynamo-animate-fade-in">
+              <span class="dynamo-hero__badge-text">{{ section.settings.badge_text }}</span>
+            </div>
+          {%- endif -%}
+
+          <div class="dynamo-hero__headline dynamo-animate-fade-in-up">
+            {%- if section.settings.headline_highlight != blank -%}
+              <span class="dynamo-hero__headline-highlight">{{ section.settings.headline_highlight }}</span>
+            {%- endif -%}
+            {%- if section.settings.headline_main != blank -%}
+              <h1 class="dynamo-hero__headline-main">{{ section.settings.headline_main }}</h1>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+
+      <div class="dynamo-hero__bottom">
+        <div class="dynamo-hero__inner" style="max-width: 64rem; margin: 0 auto; text-align: center;">
+          {%- comment -%} Mobile Trust Badges - Single Row {%- endcomment -%}
+          <div class="dynamo-hero__trust dynamo-animate-fade-in" style="animation-delay: 0.3s;">
+            {%- if section.settings.trust_1_text != blank -%}
+              <div class="dynamo-hero__trust-item">
+                <svg class="dynamo-hero__trust-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+                </svg>
+                <span class="dynamo-hero__trust-text">{{ section.settings.trust_1_text }}</span>
+              </div>
+              <span class="dynamo-hero__trust-divider">•</span>
+            {%- endif -%}
+
+            {%- if section.settings.trust_2_text != blank -%}
+              <div class="dynamo-hero__trust-item">
+                <svg class="dynamo-hero__trust-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+                </svg>
+                <span class="dynamo-hero__trust-text">{{ section.settings.trust_2_text }}</span>
+              </div>
+              <span class="dynamo-hero__trust-divider">•</span>
+            {%- endif -%}
+
+            {%- if section.settings.trust_3_text != blank -%}
+              <div class="dynamo-hero__trust-item">
+                <svg class="dynamo-hero__trust-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span class="dynamo-hero__trust-text">{{ section.settings.trust_3_text }}</span>
+              </div>
+            {%- endif -%}
+          </div>
+
+          <div class="dynamo-hero__cta dynamo-animate-scale-in" style="animation-delay: 0.5s;">
+            {%- if section.settings.primary_btn_text != blank -%}
+              <a href="{{ section.settings.primary_btn_url }}" class="dynamo-hero__btn dynamo-hero__btn--primary" {% if section.settings.primary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                {{ section.settings.primary_btn_text }}
+              </a>
+            {%- endif -%}
+
+            {%- if section.settings.secondary_btn_text != blank -%}
+              <a href="{{ section.settings.secondary_btn_url }}" class="dynamo-hero__btn dynamo-hero__btn--secondary" {% if section.settings.secondary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                {{ section.settings.secondary_btn_text }}
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Desktop Version {%- endcomment -%}
+  <div class="dynamo-hero__desktop">
+    {%- if section.settings.desktop_image != blank -%}
+      <div class="dynamo-hero__bg" style="background-image: url('{{ section.settings.desktop_image | image_url: width: 2400 }}');"></div>
+    {%- else -%}
+      <div class="dynamo-hero__placeholder">
+        <span class="dynamo-hero__placeholder-text">Upload Desktop Hero Image</span>
+      </div>
+    {%- endif -%}
+    <div class="dynamo-hero__overlay"></div>
+
+    <div class="dynamo-hero__content dynamo-container">
+      <div class="dynamo-hero__top">
+        <div class="dynamo-hero__inner" style="max-width: 64rem; margin: 0 auto; text-align: center;">
+          {%- if section.settings.badge_text != blank -%}
+            <div class="dynamo-hero__badge dynamo-animate-fade-in">
+              <span class="dynamo-hero__badge-text">{{ section.settings.badge_text }}</span>
+            </div>
+          {%- endif -%}
+
+          <div class="dynamo-hero__headline dynamo-animate-fade-in-up">
+            {%- if section.settings.headline_highlight != blank -%}
+              <span class="dynamo-hero__headline-highlight">{{ section.settings.headline_highlight }}</span>
+            {%- endif -%}
+            {%- if section.settings.headline_main != blank -%}
+              <h1 class="dynamo-hero__headline-main">{{ section.settings.headline_main }}</h1>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+
+      <div class="dynamo-hero__bottom">
+        <div class="dynamo-hero__inner" style="max-width: 64rem; margin: 0 auto; text-align: center;">
+          {%- comment -%} Desktop Trust Badges - Cards {%- endcomment -%}
+          <div class="dynamo-hero__trust dynamo-animate-fade-in" style="animation-delay: 0.3s; gap: 0.75rem;">
+            {%- if section.settings.trust_1_text != blank -%}
+              <div class="dynamo-hero__trust-item">
+                <svg class="dynamo-hero__trust-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+                </svg>
+                <div style="text-align: left;">
+                  <p class="dynamo-hero__trust-text">{{ section.settings.trust_1_text }}</p>
+                  {%- if section.settings.trust_1_subtext != blank -%}
+                    <p class="dynamo-hero__trust-subtext">{{ section.settings.trust_1_subtext }}</p>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endif -%}
+
+            {%- if section.settings.trust_2_text != blank -%}
+              <div class="dynamo-hero__trust-item">
+                <svg class="dynamo-hero__trust-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+                </svg>
+                <div style="text-align: left;">
+                  <p class="dynamo-hero__trust-text">{{ section.settings.trust_2_text }}</p>
+                  {%- if section.settings.trust_2_subtext != blank -%}
+                    <p class="dynamo-hero__trust-subtext">{{ section.settings.trust_2_subtext }}</p>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endif -%}
+
+            {%- if section.settings.trust_3_text != blank -%}
+              <div class="dynamo-hero__trust-item">
+                <svg class="dynamo-hero__trust-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <div style="text-align: left;">
+                  <p class="dynamo-hero__trust-text">{{ section.settings.trust_3_text }}</p>
+                  {%- if section.settings.trust_3_subtext != blank -%}
+                    <p class="dynamo-hero__trust-subtext">{{ section.settings.trust_3_subtext }}</p>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+
+          <div class="dynamo-hero__cta dynamo-animate-scale-in" style="animation-delay: 0.5s;">
+            {%- if section.settings.primary_btn_text != blank -%}
+              <a href="{{ section.settings.primary_btn_url }}" class="dynamo-hero__btn dynamo-hero__btn--primary" {% if section.settings.primary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                {{ section.settings.primary_btn_text }}
+              </a>
+            {%- endif -%}
+
+            {%- if section.settings.secondary_btn_text != blank -%}
+              <a href="{{ section.settings.secondary_btn_url }}" class="dynamo-hero__btn dynamo-hero__btn--secondary" {% if section.settings.secondary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                <svg class="dynamo-hero__btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="21" r="1"></circle>
+                  <circle cx="19" cy="21" r="1"></circle>
+                  <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                </svg>
+                {{ section.settings.secondary_btn_text }}
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Dynamo Hero",
+  "tag": "section",
+  "class": "dynamo-hero-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background Images"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile Background Image",
+      "info": "Recommended: 1080x1920px (9:16 ratio)"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop Background Image",
+      "info": "Recommended: 2400x1200px (2:1 ratio)"
+    },
+    {
+      "type": "header",
+      "content": "Sale Badge"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+      "default": "Valentine's Sale: 25% Off"
+    },
+    {
+      "type": "header",
+      "content": "Headline"
+    },
+    {
+      "type": "text",
+      "id": "headline_highlight",
+      "label": "Headline Highlight (colored)",
+      "default": "FINALLY"
+    },
+    {
+      "type": "textarea",
+      "id": "headline_main",
+      "label": "Main Headline",
+      "default": "A CLINICALLY TESTED SOLUTION FOR PREMATURE EJACULATION"
+    },
+    {
+      "type": "header",
+      "content": "Trust Badges"
+    },
+    {
+      "type": "text",
+      "id": "trust_1_text",
+      "label": "Trust Badge 1 - Text",
+      "default": "Clinically Tested"
+    },
+    {
+      "type": "text",
+      "id": "trust_1_subtext",
+      "label": "Trust Badge 1 - Subtext (Desktop)",
+      "default": "FDA Compliant"
+    },
+    {
+      "type": "text",
+      "id": "trust_2_text",
+      "label": "Trust Badge 2 - Text",
+      "default": "Safe Formula"
+    },
+    {
+      "type": "text",
+      "id": "trust_2_subtext",
+      "label": "Trust Badge 2 - Subtext (Desktop)",
+      "default": "No Transfer"
+    },
+    {
+      "type": "text",
+      "id": "trust_3_text",
+      "label": "Trust Badge 3 - Text",
+      "default": "Fast Acting"
+    },
+    {
+      "type": "text",
+      "id": "trust_3_subtext",
+      "label": "Trust Badge 3 - Subtext (Desktop)",
+      "default": "No Prescription"
+    },
+    {
+      "type": "header",
+      "content": "Primary Button"
+    },
+    {
+      "type": "text",
+      "id": "primary_btn_text",
+      "label": "Primary Button Text",
+      "default": "SHOP NOW & SAVE 25%"
+    },
+    {
+      "type": "url",
+      "id": "primary_btn_url",
+      "label": "Primary Button URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "primary_btn_new_tab",
+      "label": "Open in new tab",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Secondary Button"
+    },
+    {
+      "type": "text",
+      "id": "secondary_btn_text",
+      "label": "Secondary Button Text",
+      "default": "Shop on Amazon"
+    },
+    {
+      "type": "url",
+      "id": "secondary_btn_url",
+      "label": "Secondary Button URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "secondary_btn_new_tab",
+      "label": "Open in new tab",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dynamo Hero",
+      "category": "Hero"
+    }
+  ]
+}
+{% endschema %}

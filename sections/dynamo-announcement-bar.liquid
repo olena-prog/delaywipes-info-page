@@ -1,0 +1,234 @@
+{% comment %}
+  Dynamo Announcement Bar Section
+  - Sale announcement with countdown timer
+  - Customizable colors and text
+{% endcomment %}
+
+{{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
+
+<style>
+  .dynamo-announcement {
+    background-color: var(--dynamo-primary);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dynamo-announcement__content {
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-announcement__content {
+      flex-direction: row;
+      padding: 1rem;
+      gap: 1.5rem;
+    }
+  }
+
+  .dynamo-announcement__text {
+    font-size: var(--dynamo-font-size-sm);
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-announcement__text {
+      font-size: var(--dynamo-font-size-base);
+    }
+  }
+
+  .dynamo-announcement__countdown {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dynamo-announcement__countdown-label {
+    font-size: var(--dynamo-font-size-sm);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-announcement__countdown-label {
+      font-size: var(--dynamo-font-size-base);
+    }
+  }
+
+  .dynamo-announcement__countdown-timer {
+    font-size: var(--dynamo-font-size-sm);
+    font-weight: 600;
+    color: white;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-announcement__countdown-timer {
+      font-size: var(--dynamo-font-size-base);
+    }
+  }
+
+  .dynamo-announcement__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--dynamo-font-size-sm);
+    font-weight: 700;
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: opacity var(--dynamo-transition-fast);
+  }
+
+  .dynamo-announcement__link:hover {
+    opacity: 0.8;
+  }
+
+  .dynamo-announcement__link svg {
+    width: 1rem;
+    height: 1rem;
+  }
+</style>
+
+<div class="dynamo-section dynamo-announcement" data-section-id="{{ section.id }}">
+  <div class="dynamo-announcement__content dynamo-container">
+    {%- if section.settings.announcement_text != blank -%}
+      <span class="dynamo-announcement__text">{{ section.settings.announcement_text }}</span>
+    {%- endif -%}
+
+    {%- if section.settings.show_countdown -%}
+      <div class="dynamo-announcement__countdown">
+        <span class="dynamo-announcement__countdown-label">{{ section.settings.countdown_label }}</span>
+        <span class="dynamo-announcement__countdown-timer" id="countdown-timer-{{ section.id }}">
+          {{ section.settings.countdown_days }}d {{ section.settings.countdown_hours }}h {{ section.settings.countdown_minutes }}m
+        </span>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.link_text != blank -%}
+      <a href="{{ section.settings.link_url }}" class="dynamo-announcement__link" {% if section.settings.link_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+        {{ section.settings.link_text }}
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      </a>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- if section.settings.show_countdown -%}
+<script>
+  (function() {
+    const timerEl = document.getElementById('countdown-timer-{{ section.id }}');
+    if (!timerEl) return;
+
+    // Set end date based on settings (days from now)
+    const daysFromNow = {{ section.settings.countdown_days | default: 10 }};
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() + daysFromNow);
+    endDate.setHours({{ section.settings.countdown_hours | default: 7 }}, {{ section.settings.countdown_minutes | default: 45 }}, 0, 0);
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = endDate - now;
+
+      if (diff <= 0) {
+        timerEl.textContent = 'Sale Ended';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+      timerEl.textContent = `${days}d ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 60000); // Update every minute
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Dynamo Announcement Bar",
+  "tag": "section",
+  "class": "dynamo-announcement-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement Text",
+      "default": "Valentine's Day Sale - 25% Off Sitewide"
+    },
+    {
+      "type": "header",
+      "content": "Countdown Timer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Show Countdown",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "Countdown Label",
+      "default": "Ends in"
+    },
+    {
+      "type": "number",
+      "id": "countdown_days",
+      "label": "Days",
+      "default": 10
+    },
+    {
+      "type": "number",
+      "id": "countdown_hours",
+      "label": "Hours",
+      "default": 7
+    },
+    {
+      "type": "number",
+      "id": "countdown_minutes",
+      "label": "Minutes",
+      "default": 45
+    },
+    {
+      "type": "header",
+      "content": "Link (Optional)"
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "Link Text",
+      "default": ""
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "link_new_tab",
+      "label": "Open in new tab",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dynamo Announcement Bar",
+      "category": "Header"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,478 @@
+{% comment %}
+  Dynamo How It Works Section
+  - 3-step process with icons
+  - Vertical timeline design
+  - CTA button
+{% endcomment %}
+
+{{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
+
+<style>
+  .dynamo-hiw {
+    padding: 2.5rem 0 4rem;
+    background: linear-gradient(to bottom, var(--dynamo-background), rgba(244, 244, 245, 0.3));
+    overflow: hidden;
+  }
+
+  .dynamo-hiw__content {
+    max-width: 80rem;
+    margin: 0 auto;
+  }
+
+  .dynamo-hiw__header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__header {
+      margin-bottom: 3rem;
+    }
+  }
+
+  .dynamo-hiw__title {
+    font-size: var(--dynamo-font-size-3xl);
+    font-weight: 900;
+    color: var(--dynamo-foreground);
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__title {
+      font-size: var(--dynamo-font-size-4xl);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dynamo-hiw__title {
+      font-size: var(--dynamo-font-size-5xl);
+    }
+  }
+
+  .dynamo-hiw__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(26, 26, 46, 0.1);
+    border-radius: var(--dynamo-radius-full);
+    padding: 0.5rem 1.5rem;
+  }
+
+  .dynamo-hiw__badge-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--dynamo-secondary);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .dynamo-hiw__badge-text {
+    font-size: var(--dynamo-font-size-lg);
+    font-weight: 700;
+    color: var(--dynamo-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__badge-text {
+      font-size: var(--dynamo-font-size-xl);
+    }
+  }
+
+  /* Steps */
+  .dynamo-hiw__steps {
+    position: relative;
+  }
+
+  /* Timeline line - desktop only */
+  @media (min-width: 768px) {
+    .dynamo-hiw__steps::before {
+      content: '';
+      position: absolute;
+      left: 39px;
+      top: 2rem;
+      bottom: 2rem;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--dynamo-primary), var(--dynamo-secondary), var(--dynamo-accent));
+    }
+  }
+
+  .dynamo-hiw__step {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__step {
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+  }
+
+  .dynamo-hiw__step:last-child {
+    margin-bottom: 0;
+  }
+
+  .dynamo-hiw__step-icon-wrap {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .dynamo-hiw__step-icon {
+    width: 4rem;
+    height: 4rem;
+    border-radius: var(--dynamo-radius-2xl);
+    background: linear-gradient(to bottom right, var(--dynamo-primary), rgba(26, 26, 46, 0.8));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--dynamo-shadow-bold);
+    transition: all var(--dynamo-transition-base);
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__step-icon {
+      width: 5rem;
+      height: 5rem;
+    }
+  }
+
+  .dynamo-hiw__step:hover .dynamo-hiw__step-icon {
+    box-shadow: var(--dynamo-shadow-coral);
+    transform: scale(1.05);
+  }
+
+  .dynamo-hiw__step-icon svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: white;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__step-icon svg {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+
+  .dynamo-hiw__step-icon-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--dynamo-radius-2xl);
+    background: rgba(255, 107, 107, 0.2);
+    filter: blur(20px);
+    opacity: 0;
+    transition: opacity var(--dynamo-transition-base);
+  }
+
+  .dynamo-hiw__step:hover .dynamo-hiw__step-icon-glow {
+    opacity: 1;
+  }
+
+  .dynamo-hiw__step-content {
+    flex: 1;
+    background: rgba(250, 250, 250, 0.8);
+    backdrop-filter: blur(4px);
+    border-radius: var(--dynamo-radius-2xl);
+    padding: 1.25rem;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: var(--dynamo-shadow-soft);
+    transition: all var(--dynamo-transition-base);
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__step-content {
+      padding: 2rem;
+    }
+  }
+
+  .dynamo-hiw__step:hover .dynamo-hiw__step-content {
+    box-shadow: var(--dynamo-shadow-medium);
+    border-color: rgba(26, 26, 46, 0.3);
+  }
+
+  .dynamo-hiw__step-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .dynamo-hiw__step-number {
+    font-size: var(--dynamo-font-size-xs);
+    font-weight: 700;
+    color: var(--dynamo-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .dynamo-hiw__step-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(255, 107, 107, 0.5), transparent);
+  }
+
+  .dynamo-hiw__step-title {
+    font-size: var(--dynamo-font-size-xl);
+    font-weight: 700;
+    color: var(--dynamo-foreground);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__step-title {
+      font-size: var(--dynamo-font-size-2xl);
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  .dynamo-hiw__step-desc {
+    font-size: var(--dynamo-font-size-base);
+    color: var(--dynamo-muted-foreground);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__step-desc {
+      font-size: var(--dynamo-font-size-lg);
+    }
+  }
+
+  /* CTA */
+  .dynamo-hiw__cta {
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__cta {
+      margin-top: 3rem;
+    }
+  }
+
+  .dynamo-hiw__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    font-family: var(--dynamo-font-family);
+    font-size: var(--dynamo-font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    background: var(--dynamo-secondary);
+    color: white;
+    border-radius: var(--dynamo-radius-full);
+    box-shadow: var(--dynamo-shadow-coral);
+    transition: all var(--dynamo-transition-base);
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-hiw__btn {
+      padding: 1rem 2.5rem;
+      font-size: var(--dynamo-font-size-lg);
+    }
+  }
+
+  .dynamo-hiw__btn:hover {
+    transform: scale(1.05);
+    background: rgba(255, 107, 107, 0.9);
+  }
+</style>
+
+<section class="dynamo-section dynamo-hiw" data-section-id="{{ section.id }}">
+  <div class="dynamo-container">
+    <div class="dynamo-hiw__content">
+      <div class="dynamo-hiw__header dynamo-animate-fade-in">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="dynamo-hiw__title">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+
+        {%- if section.settings.badge_text != blank -%}
+          <div class="dynamo-hiw__badge">
+            <div class="dynamo-hiw__badge-dot"></div>
+            <p class="dynamo-hiw__badge-text">{{ section.settings.badge_text }}</p>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="dynamo-hiw__steps">
+        {%- assign step_num = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'step' -%}
+            {%- assign step_num = step_num | plus: 1 -%}
+            <div class="dynamo-hiw__step dynamo-animate-fade-in" style="animation-delay: {{ step_num | times: 0.15 }}s;" {{ block.shopify_attributes }}>
+              <div class="dynamo-hiw__step-icon-wrap">
+                <div class="dynamo-hiw__step-icon">
+                  {%- case block.settings.icon -%}
+                    {%- when 'droplets' -%}
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"></path>
+                        <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"></path>
+                      </svg>
+                    {%- when 'clock' -%}
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                    {%- when 'trophy' -%}
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                        <path d="M4 22h16"></path>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                      </svg>
+                    {%- else -%}
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6 9 17l-5-5"></path>
+                      </svg>
+                  {%- endcase -%}
+                </div>
+                <div class="dynamo-hiw__step-icon-glow"></div>
+              </div>
+
+              <div class="dynamo-hiw__step-content">
+                <div class="dynamo-hiw__step-label">
+                  <span class="dynamo-hiw__step-number">Step {{ step_num | prepend: '0' | slice: -2, 2 }}</span>
+                  <div class="dynamo-hiw__step-line"></div>
+                </div>
+                <h3 class="dynamo-hiw__step-title">{{ block.settings.title }}</h3>
+                <p class="dynamo-hiw__step-desc">{{ block.settings.description }}</p>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.cta_text != blank -%}
+        <div class="dynamo-hiw__cta dynamo-animate-fade-in" style="animation-delay: 0.5s;">
+          <a href="{{ section.settings.cta_url }}" class="dynamo-hiw__btn" {% if section.settings.cta_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+            {{ section.settings.cta_text }}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Dynamo How It Works",
+  "tag": "section",
+  "class": "dynamo-hiw-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How Delay Wipes Work"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+      "default": "Simple 3-Step Process"
+    },
+    {
+      "type": "header",
+      "content": "Call to Action"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button Text",
+      "default": "Shop 25% Off - Valentine's Sale"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Button URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "cta_new_tab",
+      "label": "Open in new tab",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "droplets", "label": "Droplets (Apply)" },
+            { "value": "clock", "label": "Clock (Wait)" },
+            { "value": "trophy", "label": "Trophy (Perform)" },
+            { "value": "check", "label": "Check" }
+          ],
+          "default": "droplets"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Step Title",
+          "default": "Apply"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Step Description",
+          "default": "Open individually wrapped wipe and apply to sensitive areas 5-10 minutes before use. Clean, fast, no mess."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dynamo How It Works",
+      "category": "Content",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "icon": "droplets",
+            "title": "Apply",
+            "description": "Open individually wrapped wipe and apply to sensitive areas 5-10 minutes before use. Clean, fast, no mess."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "clock",
+            "title": "Wait",
+            "description": "Let the 4% Benzocaine formula absorb (takes about 5 minutes). The medical-grade ingredient gently reduces sensitivity without complete numbing."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "trophy",
+            "title": "Extend Performance",
+            "description": "Experience 20-30 minutes of controlled performance time. Maintain control while preserving natural sensation."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

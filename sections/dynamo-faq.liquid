@@ -1,0 +1,267 @@
+{% comment %}
+  Dynamo FAQ Section
+  - Accordion-style FAQ items
+  - Customizable questions and answers
+{% endcomment %}
+
+{{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
+
+<style>
+  .dynamo-faq {
+    padding: 2rem 1rem;
+    background: linear-gradient(to bottom, rgba(244, 244, 245, 0.3), var(--dynamo-background));
+  }
+
+  .dynamo-faq__content {
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+
+  .dynamo-faq__header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .dynamo-faq__title {
+    font-size: var(--dynamo-font-size-3xl);
+    font-weight: 700;
+    color: var(--dynamo-primary);
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .dynamo-faq__title {
+      font-size: var(--dynamo-font-size-5xl);
+    }
+  }
+
+  .dynamo-faq__subtitle {
+    font-size: var(--dynamo-font-size-lg);
+    font-weight: 400;
+    color: var(--dynamo-muted-foreground);
+  }
+
+  .dynamo-faq__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .dynamo-faq__item {
+    background: var(--dynamo-card);
+    border: 1px solid var(--dynamo-border);
+    border-radius: var(--dynamo-radius-lg);
+    padding: 0 1.5rem;
+    box-shadow: var(--dynamo-shadow-soft);
+    transition: box-shadow var(--dynamo-transition-base);
+  }
+
+  .dynamo-faq__item:hover {
+    box-shadow: var(--dynamo-shadow-medium);
+  }
+
+  .dynamo-faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 1rem 0;
+    font-family: var(--dynamo-font-family);
+    font-size: var(--dynamo-font-size-lg);
+    font-weight: 600;
+    color: var(--dynamo-foreground);
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color var(--dynamo-transition-base);
+  }
+
+  .dynamo-faq__question:hover {
+    color: var(--dynamo-primary);
+  }
+
+  .dynamo-faq__question-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    transition: transform var(--dynamo-transition-base);
+  }
+
+  .dynamo-faq__item--open .dynamo-faq__question-icon {
+    transform: rotate(180deg);
+  }
+
+  .dynamo-faq__answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--dynamo-transition-base), padding var(--dynamo-transition-base);
+  }
+
+  .dynamo-faq__item--open .dynamo-faq__answer {
+    max-height: 500px;
+    padding-bottom: 1rem;
+  }
+
+  .dynamo-faq__answer-text {
+    font-size: var(--dynamo-font-size-base);
+    color: var(--dynamo-muted-foreground);
+    line-height: 1.7;
+  }
+</style>
+
+<section class="dynamo-section dynamo-faq" data-section-id="{{ section.id }}">
+  <div class="dynamo-faq__content">
+    <div class="dynamo-faq__header">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="dynamo-faq__title">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subtitle != blank -%}
+        <p class="dynamo-faq__subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="dynamo-faq__list" id="faq-list-{{ section.id }}">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'faq' -%}
+          <div class="dynamo-faq__item" data-faq-item {{ block.shopify_attributes }}>
+            <button class="dynamo-faq__question" type="button" aria-expanded="false">
+              <span>{{ block.settings.question }}</span>
+              <svg class="dynamo-faq__question-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+            <div class="dynamo-faq__answer">
+              <p class="dynamo-faq__answer-text">{{ block.settings.answer }}</p>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const faqItems = document.querySelectorAll('#faq-list-{{ section.id }} [data-faq-item]');
+
+    faqItems.forEach(item => {
+      const button = item.querySelector('.dynamo-faq__question');
+
+      button.addEventListener('click', function() {
+        const isOpen = item.classList.contains('dynamo-faq__item--open');
+
+        // Close all items
+        faqItems.forEach(i => {
+          i.classList.remove('dynamo-faq__item--open');
+          i.querySelector('.dynamo-faq__question').setAttribute('aria-expanded', 'false');
+        });
+
+        // Toggle current item
+        if (!isOpen) {
+          item.classList.add('dynamo-faq__item--open');
+          button.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Dynamo FAQ",
+  "tag": "section",
+  "class": "dynamo-faq-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Everything you need to know about Delay Wipes"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "How do Delay Wipes work?"
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "Answer",
+          "default": "Delay Wipes contain 4% Benzocaine, a clinically tested topical anesthetic. When applied, it gently reduces sensitivity to help you maintain control and extend performance time without completely numbing the area."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dynamo FAQ",
+      "category": "Content",
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "question": "How do Delay Wipes work?",
+            "answer": "Delay Wipes contain 4% Benzocaine, a clinically tested topical anesthetic. When applied, it gently reduces sensitivity to help you maintain control and extend performance time without completely numbing the area."
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Are Delay Wipes safe to use?",
+            "answer": "Yes. Delay Wipes are FDA-compliant and use a safe, medical-grade formula. They've been dermatologist tested and are designed to absorb completely without harmful transfer to partners."
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "How quickly do they start working?",
+            "answer": "Delay Wipes typically start working within 5 minutes of application. For best results, apply 5-10 minutes before intimacy."
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Will there be transfer issues?",
+            "answer": "No. The formula is designed to absorb completely within 5 minutes. After absorption, there's no residue that can transfer to your partner."
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "How often can I use them?",
+            "answer": "You can use Delay Wipes as needed. Each wipe is individually wrapped for freshness and convenience. There's no daily limit, but follow the recommended single application per use."
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Are they discreet?",
+            "answer": "Absolutely. Delay Wipes come in small, individually wrapped packets that fit easily in your wallet or pocket. They look like standard cleansing wipes, and shipping is always discreet."
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Can I use them with condoms?",
+            "answer": "Yes, Delay Wipes are compatible with latex condoms. Apply the wipe, wait for it to absorb (about 5 minutes), then use a condom as normal."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
