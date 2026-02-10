@@ -1,0 +1,120 @@
+{% comment %}
+  Dynamo Footer Section
+  - Copyright text and links
+  - Customizable colors, text sizes, background
+{% endcomment %}
+
+{{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_bg = section.settings.section_bg_color | default: '#ffffff'
+  assign border_color = section.settings.border_color | default: '#c8cee0'
+  assign copy_color = section.settings.copy_color | default: '#889aba'
+  assign copy_size = section.settings.copy_size | default: '0.85rem'
+  assign link_color = section.settings.link_color | default: '#889aba'
+  assign link_hover_color = section.settings.link_hover_color | default: '#125b68'
+  assign link_size = section.settings.link_size | default: '0.85rem'
+-%}
+
+<style>
+  #dynamo-footer-{{ section.id }} {
+    background: {{ section_bg }};
+    border-top: 1px solid {{ border_color }};
+    padding: 2rem 1rem;
+  }
+
+  #dynamo-footer-{{ section.id }} .footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  #dynamo-footer-{{ section.id }} .footer-copy {
+    font-size: {{ copy_size }};
+    color: {{ copy_color }};
+  }
+
+  #dynamo-footer-{{ section.id }} .footer-links {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  #dynamo-footer-{{ section.id }} .footer-links a {
+    font-size: {{ link_size }};
+    color: {{ link_color }};
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  #dynamo-footer-{{ section.id }} .footer-links a:hover {
+    color: {{ link_hover_color }};
+  }
+
+  @media (min-width: 768px) {
+    #dynamo-footer-{{ section.id }} .footer-inner {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+</style>
+
+<footer id="dynamo-footer-{{ section.id }}" class="dynamo-section" data-section-id="{{ section.id }}">
+  <div class="footer-inner">
+    {%- if section.settings.copyright != blank -%}
+      <p class="footer-copy">{{ section.settings.copyright }}</p>
+    {%- endif -%}
+    <div class="footer-links">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'link' -%}
+          <a href="{{ block.settings.url }}" {% if block.settings.new_tab %}target="_blank" rel="noopener noreferrer"{% endif %} {{ block.shopify_attributes }}>{{ block.settings.label }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Dynamo Footer",
+  "tag": "section",
+  "class": "dynamo-footer-section",
+  "settings": [
+    { "type": "header", "content": "Section Colors" },
+    { "type": "color", "id": "section_bg_color", "label": "Background Color", "default": "#ffffff" },
+    { "type": "color", "id": "border_color", "label": "Top Border Color", "default": "#c8cee0" },
+    { "type": "header", "content": "Copyright" },
+    { "type": "text", "id": "copyright", "label": "Copyright Text", "default": "\u00a9 2026 Delay Wipes. All rights reserved." },
+    { "type": "color", "id": "copy_color", "label": "Copyright Text Color", "default": "#889aba" },
+    { "type": "select", "id": "copy_size", "label": "Copyright Text Size", "options": [{ "value": "0.75rem", "label": "Small" }, { "value": "0.85rem", "label": "Medium" }, { "value": "0.95rem", "label": "Large" }], "default": "0.85rem" },
+    { "type": "header", "content": "Link Styles" },
+    { "type": "color", "id": "link_color", "label": "Link Color", "default": "#889aba" },
+    { "type": "color", "id": "link_hover_color", "label": "Link Hover Color", "default": "#125b68" },
+    { "type": "select", "id": "link_size", "label": "Link Text Size", "options": [{ "value": "0.75rem", "label": "Small" }, { "value": "0.85rem", "label": "Medium" }, { "value": "0.95rem", "label": "Large" }], "default": "0.85rem" }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Footer Link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Link Text", "default": "Privacy Policy" },
+        { "type": "url", "id": "url", "label": "Link URL" },
+        { "type": "checkbox", "id": "new_tab", "label": "Open in new tab", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dynamo Footer",
+      "category": "Footer",
+      "blocks": [
+        { "type": "link", "settings": { "label": "Privacy Policy" } },
+        { "type": "link", "settings": { "label": "Terms of Service" } },
+        { "type": "link", "settings": { "label": "Contact" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

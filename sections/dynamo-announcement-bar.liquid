@@ -1,160 +1,67 @@
 {% comment %}
   Dynamo Announcement Bar Section
   - Sale announcement with countdown timer
-  - Customizable colors and text
+  - Customizable background color, text color, text size
 {% endcomment %}
 
 {{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign bg_color = section.settings.background_color | default: '#125b68'
+  assign text_color = section.settings.text_color | default: '#ffffff'
+  assign text_size = section.settings.text_size | default: '14px'
+-%}
+
 <style>
-  .dynamo-announcement {
-    background-color: var(--dynamo-primary);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .dynamo-announcement__content {
-    padding: 0.75rem 1rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
+  #dynamo-announcement-{{ section.id }} {
+    background-color: {{ bg_color }};
+    color: {{ text_color }};
+    padding: 0.75rem;
     text-align: center;
+    font-size: {{ text_size }};
   }
 
-  @media (min-width: 768px) {
-    .dynamo-announcement__content {
-      flex-direction: row;
-      padding: 1rem;
-      gap: 1.5rem;
-    }
-  }
-
-  .dynamo-announcement__text {
-    font-size: var(--dynamo-font-size-sm);
+  #dynamo-announcement-{{ section.id }} .dynamo-announcement__countdown {
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-announcement__text {
-      font-size: var(--dynamo-font-size-base);
-    }
-  }
-
-  .dynamo-announcement__countdown {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .dynamo-announcement__countdown-label {
-    font-size: var(--dynamo-font-size-sm);
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-announcement__countdown-label {
-      font-size: var(--dynamo-font-size-base);
-    }
-  }
-
-  .dynamo-announcement__countdown-timer {
-    font-size: var(--dynamo-font-size-sm);
-    font-weight: 600;
-    color: white;
     font-variant-numeric: tabular-nums;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-announcement__countdown-timer {
-      font-size: var(--dynamo-font-size-base);
-    }
-  }
-
-  .dynamo-announcement__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: var(--dynamo-font-size-sm);
-    font-weight: 700;
-    color: white;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    transition: opacity var(--dynamo-transition-fast);
-  }
-
-  .dynamo-announcement__link:hover {
-    opacity: 0.8;
-  }
-
-  .dynamo-announcement__link svg {
-    width: 1rem;
-    height: 1rem;
   }
 </style>
 
-<div class="dynamo-section dynamo-announcement" data-section-id="{{ section.id }}">
-  <div class="dynamo-announcement__content dynamo-container">
-    {%- if section.settings.announcement_text != blank -%}
-      <span class="dynamo-announcement__text">{{ section.settings.announcement_text }}</span>
-    {%- endif -%}
-
-    {%- if section.settings.show_countdown -%}
-      <div class="dynamo-announcement__countdown">
-        <span class="dynamo-announcement__countdown-label">{{ section.settings.countdown_label }}</span>
-        <span class="dynamo-announcement__countdown-timer" id="countdown-timer-{{ section.id }}">
-          {{ section.settings.countdown_days }}d {{ section.settings.countdown_hours }}h {{ section.settings.countdown_minutes }}m
-        </span>
-      </div>
-    {%- endif -%}
-
-    {%- if section.settings.link_text != blank -%}
-      <a href="{{ section.settings.link_url }}" class="dynamo-announcement__link" {% if section.settings.link_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
-        {{ section.settings.link_text }}
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12h14"></path>
-          <path d="m12 5 7 7-7 7"></path>
-        </svg>
-      </a>
-    {%- endif -%}
-  </div>
+<div id="dynamo-announcement-{{ section.id }}" class="dynamo-section" data-section-id="{{ section.id }}">
+  {%- if section.settings.countdown_label != blank -%}
+    <span id="dynamo-cl-{{ section.id }}" style="opacity: .8;">{{ section.settings.countdown_label }}</span>
+  {%- endif -%}
+  <span class="dynamo-announcement__countdown" id="dynamo-cd-{{ section.id }}">--d --h --m</span>
 </div>
 
-{%- if section.settings.show_countdown -%}
 <script>
   (function() {
-    const timerEl = document.getElementById('countdown-timer-{{ section.id }}');
-    if (!timerEl) return;
+    var sId = '{{ section.id }}';
+    var startStr = '{{ section.settings.countdown_start }}';
+    var endStr = '{{ section.settings.countdown_end }}';
+    var labelEl = document.getElementById('dynamo-cl-' + sId);
+    var timerEl = document.getElementById('dynamo-cd-' + sId);
+    var barEl = document.getElementById('dynamo-announcement-' + sId);
+    if (!timerEl || !barEl) return;
 
-    // Set end date based on settings (days from now)
-    const daysFromNow = {{ section.settings.countdown_days | default: 10 }};
-    const endDate = new Date();
-    endDate.setDate(endDate.getDate() + daysFromNow);
-    endDate.setHours({{ section.settings.countdown_hours | default: 7 }}, {{ section.settings.countdown_minutes | default: 45 }}, 0, 0);
+    var startDate = startStr ? new Date(startStr + 'T00:00:00') : new Date('2026-02-01T00:00:00');
+    var endDate = endStr ? new Date(endStr + 'T23:59:59') : new Date('2026-02-14T23:59:59');
 
-    function updateCountdown() {
-      const now = new Date();
-      const diff = endDate - now;
-
-      if (diff <= 0) {
-        timerEl.textContent = 'Sale Ended';
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-
-      timerEl.textContent = `${days}d ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
+    function tick() {
+      var now = new Date();
+      if (now > endDate) { barEl.style.display = 'none'; return; }
+      var target = now < startDate ? startDate : endDate;
+      var diff = target - now;
+      var dd = Math.floor(diff / 864e5);
+      var hh = Math.floor(diff % 864e5 / 36e5);
+      var mm = Math.floor(diff % 36e5 / 6e4);
+      if (labelEl) labelEl.textContent = now < startDate ? 'Starts in' : 'Ends in';
+      timerEl.textContent = dd + 'd ' + String(hh).padStart(2, '0') + 'h ' + String(mm).padStart(2, '0') + 'm';
     }
-
-    updateCountdown();
-    setInterval(updateCountdown, 60000); // Update every minute
+    tick();
+    setInterval(tick, 60000);
   })();
 </script>
-{%- endif -%}
 
 {% schema %}
 {
@@ -163,20 +70,40 @@
   "class": "dynamo-announcement-section",
   "settings": [
     {
-      "type": "text",
-      "id": "announcement_text",
-      "label": "Announcement Text",
-      "default": "Valentine's Day Sale - 25% Off Sitewide"
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#125b68"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text Size",
+      "options": [
+        { "value": "12px", "label": "Small" },
+        { "value": "14px", "label": "Medium" },
+        { "value": "16px", "label": "Large" },
+        { "value": "18px", "label": "Extra Large" }
+      ],
+      "default": "14px"
     },
     {
       "type": "header",
       "content": "Countdown Timer"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_countdown",
-      "label": "Show Countdown",
-      "default": true
     },
     {
       "type": "text",
@@ -185,43 +112,18 @@
       "default": "Ends in"
     },
     {
-      "type": "number",
-      "id": "countdown_days",
-      "label": "Days",
-      "default": 10
-    },
-    {
-      "type": "number",
-      "id": "countdown_hours",
-      "label": "Hours",
-      "default": 7
-    },
-    {
-      "type": "number",
-      "id": "countdown_minutes",
-      "label": "Minutes",
-      "default": 45
-    },
-    {
-      "type": "header",
-      "content": "Link (Optional)"
+      "type": "text",
+      "id": "countdown_start",
+      "label": "Sale Start Date (YYYY-MM-DD)",
+      "default": "2026-02-01",
+      "info": "Format: 2026-02-01"
     },
     {
       "type": "text",
-      "id": "link_text",
-      "label": "Link Text",
-      "default": ""
-    },
-    {
-      "type": "url",
-      "id": "link_url",
-      "label": "Link URL"
-    },
-    {
-      "type": "checkbox",
-      "id": "link_new_tab",
-      "label": "Open in new tab",
-      "default": false
+      "id": "countdown_end",
+      "label": "Sale End Date (YYYY-MM-DD)",
+      "default": "2026-02-14",
+      "info": "Format: 2026-02-14"
     }
   ],
   "presets": [

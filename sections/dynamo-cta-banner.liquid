@@ -1,235 +1,134 @@
 {% comment %}
   Dynamo CTA Banner Section
-  - Mobile and desktop background images
-  - Sale messaging with customizable text
-  - Two CTA buttons
+  - Full-width gradient CTA with discount box
+  - Dual CTA buttons
+  - Customizable colors, text sizes, backgrounds
 {% endcomment %}
 
 {{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign bg_start = section.settings.bg_gradient_start | default: '#125b68'
+  assign bg_end = section.settings.bg_gradient_end | default: '#1a4a5a'
+  assign title_color = section.settings.title_color | default: '#ffffff'
+  assign title_size = section.settings.title_size | default: 'clamp(1.75rem, 4vw, 2.75rem)'
+  assign body_color = section.settings.body_color | default: '#ffffff'
+  assign body_size = section.settings.body_size | default: '0.95rem'
+  assign box_bg = section.settings.discount_box_bg | default: 'rgba(255,255,255,0.1)'
+  assign box_border = section.settings.discount_box_border | default: 'rgba(230,77,138,0.3)'
+  assign discount_text_color = section.settings.discount_text_color | default: '#ffffff'
+  assign discount_text_size = section.settings.discount_text_size | default: '1.25rem'
+  assign highlight_color = section.settings.discount_highlight_color | default: '#e64d8a'
+  assign note_color = section.settings.discount_note_color | default: '#ffffff'
+  assign note_size = section.settings.discount_note_size | default: '0.8rem'
+  assign primary_btn_bg = section.settings.primary_btn_bg | default: '#ea5235'
+  assign primary_btn_color = section.settings.primary_btn_color | default: '#ffffff'
+  assign secondary_btn_bg = section.settings.secondary_btn_bg | default: '#ffc107'
+  assign secondary_btn_color = section.settings.secondary_btn_color | default: '#000000'
+-%}
+
 <style>
-  .dynamo-cta {
+  #dynamo-cta-{{ section.id }} {
+    background: linear-gradient(135deg, {{ bg_start }}, {{ bg_end }});
+    color: #fff;
     padding: 3rem 1rem;
-    position: relative;
-    overflow: hidden;
-  }
-
-  /* Background Images */
-  .dynamo-cta__bg {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-  }
-
-  .dynamo-cta__bg--mobile {
-    display: block;
-  }
-
-  .dynamo-cta__bg--desktop {
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-cta__bg--mobile {
-      display: none;
-    }
-
-    .dynamo-cta__bg--desktop {
-      display: block;
-    }
-  }
-
-  .dynamo-cta__overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(220, 38, 38, 0.2);
-  }
-
-  .dynamo-cta__placeholder {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, var(--dynamo-primary) 0%, #2a2a4e 50%, var(--dynamo-secondary) 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .dynamo-cta__placeholder-text {
-    color: rgba(255, 255, 255, 0.3);
-    font-size: var(--dynamo-font-size-lg);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-
-  .dynamo-cta__content {
-    position: relative;
-    z-index: 10;
-    max-width: 64rem;
-    margin: 0 auto;
     text-align: center;
   }
 
-  .dynamo-cta__title {
-    font-size: var(--dynamo-font-size-4xl);
+  #dynamo-cta-{{ section.id }} h2 {
+    font-size: {{ title_size }};
     font-weight: 900;
-    color: white;
     text-transform: uppercase;
-    letter-spacing: -0.025em;
+    margin-bottom: 1rem;
+    color: {{ title_color }};
+  }
+
+  #dynamo-cta-{{ section.id }} .cta-body {
+    font-size: {{ body_size }};
+    color: {{ body_color }};
+    opacity: 0.9;
     margin-bottom: 1.5rem;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-cta__title {
-      font-size: var(--dynamo-font-size-5xl);
-    }
-  }
-
-  .dynamo-cta__description {
-    font-size: var(--dynamo-font-size-sm);
-    color: rgba(255, 255, 255, 0.9);
     line-height: 1.6;
-    margin-bottom: 1.5rem;
-    max-width: 48rem;
+    max-width: 700px;
     margin-left: auto;
     margin-right: auto;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-cta__description {
-      font-size: var(--dynamo-font-size-xl);
-    }
-  }
-
-  .dynamo-cta__discount-box {
+  #dynamo-cta-{{ section.id }} .cta-box {
     display: inline-block;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(244, 114, 182, 0.3);
-    border-radius: var(--dynamo-radius-2xl);
-    padding: 1.5rem;
+    background: {{ box_bg }};
+    backdrop-filter: blur(8px);
+    border: 1px solid {{ box_border }};
+    border-radius: 1rem;
+    padding: 1.25rem 1.75rem;
     margin-bottom: 2rem;
   }
 
-  .dynamo-cta__discount-text {
-    font-size: var(--dynamo-font-size-2xl);
+  #dynamo-cta-{{ section.id }} .cta-box .main {
+    font-size: {{ discount_text_size }};
     font-weight: 700;
-    color: white;
+    color: {{ discount_text_color }};
   }
 
-  .dynamo-cta__discount-highlight {
-    color: var(--dynamo-valentine-pink);
+  #dynamo-cta-{{ section.id }} .cta-box .pink {
+    color: {{ highlight_color }};
   }
 
-  .dynamo-cta__discount-note {
-    font-size: var(--dynamo-font-size-sm);
-    color: rgba(255, 255, 255, 0.8);
+  #dynamo-cta-{{ section.id }} .cta-box .sub {
+    font-size: {{ note_size }};
+    color: {{ note_color }};
+    opacity: 0.8;
     margin-top: 0.5rem;
   }
 
-  .dynamo-cta__buttons {
+  #dynamo-cta-{{ section.id }} .cta-btns {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
     align-items: center;
-    justify-content: center;
+    gap: 1rem;
+  }
+
+  #dynamo-cta-{{ section.id }} .cta-btns .dynamo-btn-pill {
+    background: {{ primary_btn_bg }};
+    color: {{ primary_btn_color }};
+  }
+
+  #dynamo-cta-{{ section.id }} .cta-btns .dynamo-btn-amazon {
+    background: {{ secondary_btn_bg }};
+    color: {{ secondary_btn_color }};
+    border-color: {{ secondary_btn_bg }};
   }
 
   @media (min-width: 640px) {
-    .dynamo-cta__buttons {
-      flex-direction: row;
-    }
-  }
-
-  .dynamo-cta__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem 2.5rem;
-    font-family: var(--dynamo-font-family);
-    font-size: var(--dynamo-font-size-base);
-    font-weight: 700;
-    text-transform: uppercase;
-    text-decoration: none;
-    border-radius: var(--dynamo-radius-full);
-    transition: all var(--dynamo-transition-base);
-  }
-
-  .dynamo-cta__btn:hover {
-    transform: scale(1.05);
-  }
-
-  .dynamo-cta__btn--primary {
-    background: var(--dynamo-secondary);
-    color: white;
-    box-shadow: var(--dynamo-shadow-coral);
-  }
-
-  .dynamo-cta__btn--primary:hover {
-    background: rgba(255, 107, 107, 0.9);
-  }
-
-  .dynamo-cta__btn--secondary {
-    background: hsl(45, 100%, 51%);
-    color: black;
-    border: 2px solid hsl(45, 100%, 51%);
-  }
-
-  .dynamo-cta__btn--secondary:hover {
-    background: hsl(45, 100%, 45%);
+    #dynamo-cta-{{ section.id }} .cta-btns { flex-direction: row; }
   }
 </style>
 
-<section class="dynamo-section dynamo-cta" data-section-id="{{ section.id }}">
-  {%- comment -%} Background {%- endcomment -%}
-  {%- if section.settings.mobile_bg_image != blank or section.settings.desktop_bg_image != blank -%}
-    {%- if section.settings.mobile_bg_image != blank -%}
-      <div class="dynamo-cta__bg dynamo-cta__bg--mobile" style="background-image: url('{{ section.settings.mobile_bg_image | image_url: width: 1200 }}');"></div>
-    {%- endif -%}
-    {%- if section.settings.desktop_bg_image != blank -%}
-      <div class="dynamo-cta__bg dynamo-cta__bg--desktop" style="background-image: url('{{ section.settings.desktop_bg_image | image_url: width: 2400 }}');"></div>
-    {%- endif -%}
-    <div class="dynamo-cta__overlay"></div>
-  {%- else -%}
-    <div class="dynamo-cta__placeholder">
-      <span class="dynamo-cta__placeholder-text">Upload Background Images</span>
-    </div>
-    <div class="dynamo-cta__overlay"></div>
-  {%- endif -%}
-
-  <div class="dynamo-cta__content dynamo-container">
+<section id="dynamo-cta-{{ section.id }}" class="dynamo-section" data-section-id="{{ section.id }}">
+  <div style="max-width: 800px; margin: 0 auto;">
     {%- if section.settings.title != blank -%}
-      <h2 class="dynamo-cta__title">{{ section.settings.title }}</h2>
+      <h2>{{ section.settings.title }}</h2>
     {%- endif -%}
 
     {%- if section.settings.description != blank -%}
-      <p class="dynamo-cta__description">{{ section.settings.description }}</p>
+      <p class="cta-body">{{ section.settings.description }}</p>
     {%- endif -%}
 
     {%- if section.settings.discount_text != blank -%}
-      <div class="dynamo-cta__discount-box">
-        <p class="dynamo-cta__discount-text">
-          {{ section.settings.discount_text }} —
-          <span class="dynamo-cta__discount-highlight">{{ section.settings.discount_highlight }}</span>
-        </p>
+      <div class="cta-box">
+        <p class="main">{{ section.settings.discount_text }} — <span class="pink">{{ section.settings.discount_highlight }}</span></p>
         {%- if section.settings.discount_note != blank -%}
-          <p class="dynamo-cta__discount-note">{{ section.settings.discount_note }}</p>
+          <p class="sub">{{ section.settings.discount_note }}</p>
         {%- endif -%}
       </div>
     {%- endif -%}
 
-    <div class="dynamo-cta__buttons">
+    <div class="cta-btns">
       {%- if section.settings.primary_btn_text != blank -%}
-        <a href="{{ section.settings.primary_btn_url }}" class="dynamo-cta__btn dynamo-cta__btn--primary" {% if section.settings.primary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
-          {{ section.settings.primary_btn_text }}
-        </a>
+        <a href="{{ section.settings.primary_btn_url }}" {% if section.settings.primary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %} class="dynamo-btn dynamo-btn-pill">{{ section.settings.primary_btn_text }}</a>
       {%- endif -%}
-
       {%- if section.settings.secondary_btn_text != blank -%}
-        <a href="{{ section.settings.secondary_btn_url }}" class="dynamo-cta__btn dynamo-cta__btn--secondary" {% if section.settings.secondary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
-          {{ section.settings.secondary_btn_text }}
-        </a>
+        <a href="{{ section.settings.secondary_btn_url }}" {% if section.settings.secondary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %} class="dynamo-btn dynamo-btn-amazon">{{ section.settings.secondary_btn_text }}</a>
       {%- endif -%}
     </div>
   </div>
@@ -241,102 +140,40 @@
   "tag": "section",
   "class": "dynamo-cta-section",
   "settings": [
-    {
-      "type": "header",
-      "content": "Background Images"
-    },
-    {
-      "type": "image_picker",
-      "id": "mobile_bg_image",
-      "label": "Mobile Background Image",
-      "info": "Recommended: 1080x1920px"
-    },
-    {
-      "type": "image_picker",
-      "id": "desktop_bg_image",
-      "label": "Desktop Background Image",
-      "info": "Recommended: 2400x800px"
-    },
-    {
-      "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "text",
-      "id": "title",
-      "label": "Title",
-      "default": "Valentine's Sale Ends Soon"
-    },
-    {
-      "type": "textarea",
-      "id": "description",
-      "label": "Description",
-      "default": "Delay Wipes offer a clinically tested, FDA-compliant solution for premature ejaculation. No pills. No prescription. Just proven performance control."
-    },
-    {
-      "type": "header",
-      "content": "Discount Box"
-    },
-    {
-      "type": "text",
-      "id": "discount_text",
-      "label": "Discount Text",
-      "default": "25% Off"
-    },
-    {
-      "type": "text",
-      "id": "discount_highlight",
-      "label": "Discount Highlight",
-      "default": "No Codes Needed"
-    },
-    {
-      "type": "text",
-      "id": "discount_note",
-      "label": "Discount Note",
-      "default": "Discount applied automatically at checkout"
-    },
-    {
-      "type": "header",
-      "content": "Primary Button"
-    },
-    {
-      "type": "text",
-      "id": "primary_btn_text",
-      "label": "Primary Button Text",
-      "default": "SHOP VALENTINE'S SALE"
-    },
-    {
-      "type": "url",
-      "id": "primary_btn_url",
-      "label": "Primary Button URL"
-    },
-    {
-      "type": "checkbox",
-      "id": "primary_btn_new_tab",
-      "label": "Open in new tab",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Secondary Button"
-    },
-    {
-      "type": "text",
-      "id": "secondary_btn_text",
-      "label": "Secondary Button Text",
-      "default": "Shop on Amazon"
-    },
-    {
-      "type": "url",
-      "id": "secondary_btn_url",
-      "label": "Secondary Button URL"
-    },
-    {
-      "type": "checkbox",
-      "id": "secondary_btn_new_tab",
-      "label": "Open in new tab",
-      "default": true
-    }
+    { "type": "header", "content": "Section Background" },
+    { "type": "color", "id": "bg_gradient_start", "label": "Background Gradient Start", "default": "#125b68" },
+    { "type": "color", "id": "bg_gradient_end", "label": "Background Gradient End", "default": "#1a4a5a" },
+    { "type": "header", "content": "Title" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Valentine's Sale Ends Soon" },
+    { "type": "color", "id": "title_color", "label": "Title Color", "default": "#ffffff" },
+    { "type": "select", "id": "title_size", "label": "Title Size", "options": [{ "value": "clamp(1.5rem, 3vw, 2.25rem)", "label": "Small" }, { "value": "clamp(1.75rem, 4vw, 2.75rem)", "label": "Medium" }, { "value": "clamp(2rem, 5vw, 3.5rem)", "label": "Large" }], "default": "clamp(1.75rem, 4vw, 2.75rem)" },
+    { "type": "header", "content": "Description" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Delay Wipes offer a clinically tested, FDA-compliant solution for premature ejaculation. No pills. No prescription. Just proven performance control." },
+    { "type": "color", "id": "body_color", "label": "Description Color", "default": "#ffffff" },
+    { "type": "select", "id": "body_size", "label": "Description Size", "options": [{ "value": "0.85rem", "label": "Small" }, { "value": "0.95rem", "label": "Medium" }, { "value": "1.05rem", "label": "Large" }], "default": "0.95rem" },
+    { "type": "header", "content": "Discount Box" },
+    { "type": "text", "id": "discount_text", "label": "Discount Text", "default": "25% Off" },
+    { "type": "text", "id": "discount_highlight", "label": "Discount Highlight", "default": "No Codes Needed" },
+    { "type": "text", "id": "discount_note", "label": "Discount Note", "default": "Discount applied automatically at checkout" },
+    { "type": "color", "id": "discount_box_bg", "label": "Discount Box Background", "default": "#000000" },
+    { "type": "color", "id": "discount_box_border", "label": "Discount Box Border Color", "default": "#e64d8a" },
+    { "type": "color", "id": "discount_text_color", "label": "Discount Text Color", "default": "#ffffff" },
+    { "type": "select", "id": "discount_text_size", "label": "Discount Text Size", "options": [{ "value": "1rem", "label": "Small" }, { "value": "1.25rem", "label": "Medium" }, { "value": "1.5rem", "label": "Large" }], "default": "1.25rem" },
+    { "type": "color", "id": "discount_highlight_color", "label": "Highlight Color", "default": "#e64d8a" },
+    { "type": "color", "id": "discount_note_color", "label": "Note Color", "default": "#ffffff" },
+    { "type": "select", "id": "discount_note_size", "label": "Note Size", "options": [{ "value": "0.7rem", "label": "Small" }, { "value": "0.8rem", "label": "Medium" }, { "value": "0.9rem", "label": "Large" }], "default": "0.8rem" },
+    { "type": "header", "content": "Primary Button" },
+    { "type": "text", "id": "primary_btn_text", "label": "Primary Button Text", "default": "SHOP VALENTINE'S SALE" },
+    { "type": "url", "id": "primary_btn_url", "label": "Primary Button URL" },
+    { "type": "checkbox", "id": "primary_btn_new_tab", "label": "Open in new tab", "default": true },
+    { "type": "color", "id": "primary_btn_bg", "label": "Primary Button Background", "default": "#ea5235" },
+    { "type": "color", "id": "primary_btn_color", "label": "Primary Button Text Color", "default": "#ffffff" },
+    { "type": "header", "content": "Secondary Button" },
+    { "type": "text", "id": "secondary_btn_text", "label": "Secondary Button Text", "default": "Shop on Amazon" },
+    { "type": "url", "id": "secondary_btn_url", "label": "Secondary Button URL" },
+    { "type": "checkbox", "id": "secondary_btn_new_tab", "label": "Open in new tab", "default": true },
+    { "type": "color", "id": "secondary_btn_bg", "label": "Secondary Button Background", "default": "#ffc107" },
+    { "type": "color", "id": "secondary_btn_color", "label": "Secondary Button Text Color", "default": "#000000" }
   ],
   "presets": [
     {

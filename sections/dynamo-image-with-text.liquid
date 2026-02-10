@@ -1,282 +1,248 @@
 {% comment %}
-  Dynamo Image with Text Section
-  - Reusable section for Problem, Solution, Benefits, Features sections
-  - Image upload with hover effect
-  - Customizable heading and description
-  - Multiple background style options
+  Dynamo Image with Text (Benefits) Section
+  - Uses blocks for multiple benefit rows
+  - Each block has customizable title, image, body text, colors, and text sizes
+  - Section-level background and gradient option
 {% endcomment %}
 
 {{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign section_bg = section.settings.section_bg_color | default: '#ffffff'
+  assign section_padding = section.settings.section_padding | default: '2rem'
+-%}
+
 <style>
-  .dynamo-image-text {
-    padding: 2rem 0;
-    position: relative;
+  #dynamo-benefits-{{ section.id }} .benefit {
+    padding: {{ section_padding }} 1rem;
     overflow: hidden;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-image-text {
-      padding: 3rem 0;
-    }
+  #dynamo-benefits-{{ section.id }} .benefit.grad {
+    background: linear-gradient(to bottom right, rgba(120,255,142,0.15), rgba(255,255,255,0.95), rgba(18,91,104,0.12));
   }
 
-  /* Background Styles */
-  .dynamo-image-text--plain {
-    background: linear-gradient(to bottom, rgba(250, 250, 250, 0.9), var(--dynamo-background));
-  }
-
-  .dynamo-image-text--gradient {
-    background: linear-gradient(to bottom right, rgba(78, 205, 196, 0.15), rgba(250, 250, 250, 0.95), rgba(26, 26, 46, 0.12));
-  }
-
-  /* Decorative Background Elements */
-  .dynamo-image-text__decor {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-    pointer-events: none;
-  }
-
-  .dynamo-image-text__decor--top {
-    top: 0;
-    left: 0;
-    width: 24rem;
-    height: 24rem;
-    background: linear-gradient(to bottom right, var(--dynamo-accent), rgba(78, 205, 196, 0.8), var(--dynamo-primary));
-    opacity: 0.2;
-  }
-
-  .dynamo-image-text__decor--bottom {
-    bottom: 0;
-    right: 0;
-    width: 18rem;
-    height: 18rem;
-    background: linear-gradient(to bottom right, var(--dynamo-accent), rgba(78, 205, 196, 0.8), var(--dynamo-primary));
-    opacity: 0.15;
-  }
-
-  .dynamo-image-text__decor--overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent, rgba(250, 250, 250, 0.5), transparent);
-    pointer-events: none;
-  }
-
-  /* Content */
-  .dynamo-image-text__content {
+  #dynamo-benefits-{{ section.id }} .benefit-inner {
+    max-width: 900px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2rem;
-    max-width: 72rem;
-    margin: 0 auto;
-    position: relative;
-    z-index: 10;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-image-text__content {
-      gap: 3rem;
-    }
-  }
-
-  /* Heading */
-  .dynamo-image-text__heading {
-    font-size: var(--dynamo-font-size-4xl);
-    font-weight: 700;
-    color: var(--dynamo-primary);
-    text-transform: uppercase;
-    line-height: 1.1;
     text-align: center;
-    max-width: 48rem;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-image-text__heading {
-      font-size: var(--dynamo-font-size-5xl);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamo-image-text__heading {
-      font-size: var(--dynamo-font-size-6xl);
-    }
-  }
-
-  /* Image Container */
-  .dynamo-image-text__image-wrap {
-    display: flex;
-    justify-content: center;
+  #dynamo-benefits-{{ section.id }} .benefit-img {
     width: 100%;
-  }
-
-  .dynamo-image-text__image-container {
-    position: relative;
-    width: 100%;
-    max-width: 42rem;
-    border-radius: var(--dynamo-radius-3xl);
+    max-width: 640px;
+    border-radius: 1.5rem;
     overflow: hidden;
     box-shadow: var(--dynamo-shadow-bold);
-    transition: all var(--dynamo-transition-base);
   }
 
-  .dynamo-image-text__image-container:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-  }
-
-  .dynamo-image-text__image {
+  #dynamo-benefits-{{ section.id }} .benefit-img img {
     width: 100%;
     height: auto;
     display: block;
-    object-fit: cover;
-    transition: transform var(--dynamo-transition-smooth);
-  }
-
-  .dynamo-image-text__image-container:hover .dynamo-image-text__image {
-    transform: scale(1.05);
-  }
-
-  /* Placeholder */
-  .dynamo-image-text__placeholder {
-    width: 100%;
-    aspect-ratio: 4/3;
-    background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px dashed var(--dynamo-border);
-  }
-
-  .dynamo-image-text__placeholder-text {
-    color: var(--dynamo-muted-foreground);
-    font-size: var(--dynamo-font-size-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  /* Description */
-  .dynamo-image-text__description {
-    font-size: var(--dynamo-font-size-sm);
-    font-weight: 400;
-    color: var(--dynamo-muted-foreground);
-    line-height: 1.7;
-    text-align: center;
-    max-width: 42rem;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-image-text__description {
-      font-size: var(--dynamo-font-size-xl);
-    }
   }
 </style>
 
-<section
-  class="dynamo-section dynamo-image-text dynamo-image-text--{{ section.settings.background_style }}"
-  data-section-id="{{ section.id }}"
->
-  {%- if section.settings.background_style == 'gradient' -%}
-    <div class="dynamo-image-text__decor dynamo-image-text__decor--top"></div>
-    <div class="dynamo-image-text__decor dynamo-image-text__decor--bottom"></div>
-    <div class="dynamo-image-text__decor--overlay"></div>
-  {%- endif -%}
+<div id="dynamo-benefits-{{ section.id }}" class="dynamo-section" data-section-id="{{ section.id }}">
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign block_bg = block.settings.block_bg_color | default: section_bg
+      assign use_gradient = block.settings.use_gradient
+      assign title_color = block.settings.title_color | default: '#125b68'
+      assign title_size = block.settings.title_size | default: 'clamp(1.5rem, 4vw, 3rem)'
+      assign body_color = block.settings.body_color | default: '#484f56'
+      assign body_size = block.settings.body_size | default: '0.95rem'
+    -%}
+    <div class="benefit{% if use_gradient %} grad{% endif %}" style="background-color: {{ block_bg }};" {{ block.shopify_attributes }}>
+      <div class="benefit-inner dynamo-container">
+        {%- if block.settings.title != blank -%}
+          <h2 class="dynamo-section-title" style="color: {{ title_color }}; font-size: {{ title_size }};">{{ block.settings.title }}</h2>
+        {%- endif -%}
 
-  <div class="dynamo-container">
-    <div class="dynamo-image-text__content">
-      {%- if section.settings.heading != blank -%}
-        <h2 class="dynamo-image-text__heading">{{ section.settings.heading }}</h2>
-      {%- endif -%}
+        {%- if block.settings.image != blank -%}
+          <div class="benefit-img">
+            <img src="{{ block.settings.image | image_url: width: 1280 }}"
+                 alt="{{ block.settings.image.alt | default: block.settings.title }}"
+                 width="{{ block.settings.image.width }}"
+                 height="{{ block.settings.image.height }}"
+                 loading="lazy" />
+          </div>
+        {%- elsif block.settings.image_url != blank -%}
+          <div class="benefit-img">
+            <img src="{{ block.settings.image_url }}" alt="{{ block.settings.title }}" loading="lazy" />
+          </div>
+        {%- endif -%}
 
-      <div class="dynamo-image-text__image-wrap">
-        <div class="dynamo-image-text__image-container">
-          {%- if section.settings.image != blank -%}
-            <img
-              src="{{ section.settings.image | image_url: width: 1200 }}"
-              srcset="{{ section.settings.image | image_url: width: 600 }} 600w,
-                      {{ section.settings.image | image_url: width: 900 }} 900w,
-                      {{ section.settings.image | image_url: width: 1200 }} 1200w"
-              sizes="(max-width: 768px) 100vw, 672px"
-              alt="{{ section.settings.image_alt | default: section.settings.heading }}"
-              class="dynamo-image-text__image"
-              loading="lazy"
-            >
-          {%- else -%}
-            <div class="dynamo-image-text__placeholder">
-              <span class="dynamo-image-text__placeholder-text">Upload Section Image</span>
-            </div>
-          {%- endif -%}
-        </div>
+        {%- if block.settings.body != blank -%}
+          <p class="dynamo-section-body" style="color: {{ body_color }}; font-size: {{ body_size }};">{{ block.settings.body }}</p>
+        {%- endif -%}
       </div>
-
-      {%- if section.settings.description != blank -%}
-        <p class="dynamo-image-text__description">{{ section.settings.description }}</p>
-      {%- endif -%}
     </div>
-  </div>
-</section>
+  {%- endfor -%}
+</div>
 
 {% schema %}
 {
-  "name": "Dynamo Image with Text",
+  "name": "Dynamo Benefits",
   "tag": "section",
-  "class": "dynamo-image-text-section",
+  "class": "dynamo-benefits-section",
   "settings": [
     {
-      "type": "header",
-      "content": "Layout Settings"
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Default Section Background",
+      "default": "#ffffff"
     },
     {
       "type": "select",
-      "id": "background_style",
-      "label": "Background Style",
+      "id": "section_padding",
+      "label": "Section Padding",
       "options": [
+        { "value": "1rem", "label": "Small" },
+        { "value": "2rem", "label": "Medium" },
+        { "value": "3rem", "label": "Large" }
+      ],
+      "default": "2rem"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit Block",
+      "settings": [
         {
-          "value": "plain",
-          "label": "Plain (light gradient)"
+          "type": "header",
+          "content": "Block Colors"
         },
         {
-          "value": "gradient",
-          "label": "Decorative (with accent colors)"
+          "type": "color",
+          "id": "block_bg_color",
+          "label": "Block Background Color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "checkbox",
+          "id": "use_gradient",
+          "label": "Use Gradient Background",
+          "default": false,
+          "info": "Adds a subtle green-to-teal gradient overlay"
+        },
+        {
+          "type": "header",
+          "content": "Title"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Benefit Title"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Title Color",
+          "default": "#125b68"
+        },
+        {
+          "type": "select",
+          "id": "title_size",
+          "label": "Title Size",
+          "options": [
+            { "value": "clamp(1.25rem, 3vw, 2rem)", "label": "Small" },
+            { "value": "clamp(1.5rem, 4vw, 3rem)", "label": "Medium" },
+            { "value": "clamp(1.75rem, 5vw, 3.5rem)", "label": "Large" }
+          ],
+          "default": "clamp(1.5rem, 4vw, 3rem)"
+        },
+        {
+          "type": "header",
+          "content": "Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Recommended: 800x500px"
+        },
+        {
+          "type": "url",
+          "id": "image_url",
+          "label": "Image URL (fallback)",
+          "info": "Used if no image is uploaded above"
+        },
+        {
+          "type": "header",
+          "content": "Body Text"
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Body Text",
+          "default": "Description of this benefit goes here."
+        },
+        {
+          "type": "color",
+          "id": "body_color",
+          "label": "Body Text Color",
+          "default": "#484f56"
+        },
+        {
+          "type": "select",
+          "id": "body_size",
+          "label": "Body Text Size",
+          "options": [
+            { "value": "0.85rem", "label": "Small" },
+            { "value": "0.95rem", "label": "Medium" },
+            { "value": "1.05rem", "label": "Large" },
+            { "value": "1.15rem", "label": "Extra Large" }
+          ],
+          "default": "0.95rem"
         }
-      ],
-      "default": "plain",
-      "info": "Alternate between plain and gradient for visual variety"
-    },
-    {
-      "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Struggling with Premature Ejaculation? You're Not Alone."
-    },
-    {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Section Image",
-      "info": "Recommended: 1200x900px (4:3 ratio)"
-    },
-    {
-      "type": "text",
-      "id": "image_alt",
-      "label": "Image Alt Text",
-      "info": "Describe the image for accessibility"
-    },
-    {
-      "type": "textarea",
-      "id": "description",
-      "label": "Description",
-      "default": "Premature ejaculation affects millions of men, but many don't talk about it. It can feel awkward or embarrassing, but it's a common medical condition. The good news? There's a simple, pill-free solution."
+      ]
     }
   ],
   "presets": [
     {
-      "name": "Dynamo Image with Text",
-      "category": "Content"
+      "name": "Dynamo Benefits",
+      "category": "Content",
+      "blocks": [
+        {
+          "type": "benefit",
+          "settings": {
+            "title": "Struggling with Premature Ejaculation? You\u2019re Not Alone.",
+            "body": "Premature ejaculation affects millions of men, but many don\u2019t talk about it. It can feel awkward or embarrassing, but it\u2019s a common medical condition. The good news? There\u2019s a simple, pill-free solution. Delay Wipes help extend your performance time with a clinically tested 4% Benzocaine formula that\u2019s safe, fast, and effective.",
+            "use_gradient": false
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "title": "Treat Premature Ejaculation Without Pills",
+            "body": "You don\u2019t need pills, complicated routines, or unproven methods. Delay Wipes use a clinically tested formula to help you maintain better control and extend your performance time. Just apply, wait a few minutes, and you\u2019re ready. Fast, simple, and medically sound.",
+            "use_gradient": true
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "title": "Better Control and Increased Confidence",
+            "body": "When you have better control over your performance time, everything improves. You can relax, stay present, and perform with confidence instead of anxiety. Delay Wipes help you extend your time from 5 minutes to 20-30 minutes, giving you the control you\u2019ve been looking for.",
+            "use_gradient": false
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "title": "Simple. Safe. Discreet.",
+            "body": "Complete privacy guaranteed. Each Delay Wipe is individually wrapped in a small, discreet packet. No mess, no complicated application, no prescription needed\u2014just a clean, fast solution that fits in your wallet or pocket.",
+            "use_gradient": true
+          }
+        }
+      ]
     }
   ]
 }

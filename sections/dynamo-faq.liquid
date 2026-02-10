@@ -1,139 +1,107 @@
 {% comment %}
   Dynamo FAQ Section
   - Accordion-style FAQ items
-  - Customizable questions and answers
+  - Customizable colors, text sizes, section/block backgrounds
 {% endcomment %}
 
 {{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign section_bg = section.settings.section_bg_color | default: '#ffffff'
+  assign title_color = section.settings.title_color | default: '#125b68'
+  assign title_size = section.settings.title_size | default: 'clamp(1.5rem, 4vw, 3rem)'
+  assign subtitle_color = section.settings.subtitle_color | default: '#484f56'
+  assign subtitle_size = section.settings.subtitle_size | default: '0.95rem'
+  assign card_bg = section.settings.card_bg_color | default: '#ffffff'
+  assign card_border = section.settings.card_border_color | default: '#c8cee0'
+  assign question_color = section.settings.question_color | default: '#484f56'
+  assign question_size = section.settings.question_size | default: '1rem'
+  assign answer_color = section.settings.answer_color | default: '#484f56'
+  assign answer_size = section.settings.answer_size | default: '0.9rem'
+-%}
+
 <style>
-  .dynamo-faq {
+  #dynamo-faq-{{ section.id }} {
     padding: 2rem 1rem;
-    background: linear-gradient(to bottom, rgba(244, 244, 245, 0.3), var(--dynamo-background));
+    background: {{ section_bg }};
+    background-image: linear-gradient(to bottom, rgba(136,154,186,0.08), transparent);
   }
 
-  .dynamo-faq__content {
-    max-width: 48rem;
-    margin: 0 auto;
+  #dynamo-faq-{{ section.id }} .faq-list {
+    max-width: 800px;
+    margin: 2rem auto 0;
   }
 
-  .dynamo-faq__header {
-    text-align: center;
-    margin-bottom: 2rem;
-  }
-
-  .dynamo-faq__title {
-    font-size: var(--dynamo-font-size-3xl);
-    font-weight: 700;
-    color: var(--dynamo-primary);
+  #dynamo-faq-{{ section.id }} .faq {
+    background: {{ card_bg }};
+    border: 1px solid {{ card_border }};
+    border-radius: 0.75rem;
     margin-bottom: 1rem;
+    overflow: hidden;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-faq__title {
-      font-size: var(--dynamo-font-size-5xl);
-    }
-  }
-
-  .dynamo-faq__subtitle {
-    font-size: var(--dynamo-font-size-lg);
-    font-weight: 400;
-    color: var(--dynamo-muted-foreground);
-  }
-
-  .dynamo-faq__list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .dynamo-faq__item {
-    background: var(--dynamo-card);
-    border: 1px solid var(--dynamo-border);
-    border-radius: var(--dynamo-radius-lg);
-    padding: 0 1.5rem;
-    box-shadow: var(--dynamo-shadow-soft);
-    transition: box-shadow var(--dynamo-transition-base);
-  }
-
-  .dynamo-faq__item:hover {
-    box-shadow: var(--dynamo-shadow-medium);
-  }
-
-  .dynamo-faq__question {
+  #dynamo-faq-{{ section.id }} .faq-q {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
-    padding: 1rem 0;
-    font-family: var(--dynamo-font-family);
-    font-size: var(--dynamo-font-size-lg);
-    font-weight: 600;
-    color: var(--dynamo-foreground);
-    text-align: left;
+    padding: 1rem 1.5rem;
     background: none;
     border: none;
+    font-family: var(--dynamo-font-family);
+    font-size: {{ question_size }};
+    font-weight: 600;
+    color: {{ question_color }};
     cursor: pointer;
-    transition: color var(--dynamo-transition-base);
+    text-align: left;
   }
 
-  .dynamo-faq__question:hover {
-    color: var(--dynamo-primary);
-  }
+  #dynamo-faq-{{ section.id }} .faq-q:hover { color: var(--dynamo-primary); }
 
-  .dynamo-faq__question-icon {
-    width: 1rem;
-    height: 1rem;
+  #dynamo-faq-{{ section.id }} .faq-chev {
+    transition: transform 0.2s;
     flex-shrink: 0;
-    transition: transform var(--dynamo-transition-base);
+    margin-left: 1rem;
   }
 
-  .dynamo-faq__item--open .dynamo-faq__question-icon {
-    transform: rotate(180deg);
-  }
+  #dynamo-faq-{{ section.id }} .faq.open .faq-chev { transform: rotate(180deg); }
 
-  .dynamo-faq__answer {
+  #dynamo-faq-{{ section.id }} .faq-a {
     max-height: 0;
     overflow: hidden;
-    transition: max-height var(--dynamo-transition-base), padding var(--dynamo-transition-base);
+    transition: max-height 0.3s, padding 0.3s;
+    padding: 0 1.5rem;
+    font-size: {{ answer_size }};
+    color: {{ answer_color }};
+    line-height: 1.6;
   }
 
-  .dynamo-faq__item--open .dynamo-faq__answer {
-    max-height: 500px;
-    padding-bottom: 1rem;
-  }
-
-  .dynamo-faq__answer-text {
-    font-size: var(--dynamo-font-size-base);
-    color: var(--dynamo-muted-foreground);
-    line-height: 1.7;
+  #dynamo-faq-{{ section.id }} .faq.open .faq-a {
+    max-height: 300px;
+    padding: 0 1.5rem 1rem;
   }
 </style>
 
-<section class="dynamo-section dynamo-faq" data-section-id="{{ section.id }}">
-  <div class="dynamo-faq__content">
-    <div class="dynamo-faq__header">
-      {%- if section.settings.heading != blank -%}
-        <h2 class="dynamo-faq__title">{{ section.settings.heading }}</h2>
-      {%- endif -%}
-      {%- if section.settings.subtitle != blank -%}
-        <p class="dynamo-faq__subtitle">{{ section.settings.subtitle }}</p>
-      {%- endif -%}
-    </div>
+<section id="dynamo-faq-{{ section.id }}" class="dynamo-section" data-section-id="{{ section.id }}">
+  <div class="dynamo-container">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="dynamo-section-title" style="color: {{ title_color }}; font-size: {{ title_size }};">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subtitle != blank -%}
+      <p class="dynamo-section-body" style="color: {{ subtitle_color }}; font-size: {{ subtitle_size }};">{{ section.settings.subtitle }}</p>
+    {%- endif -%}
 
-    <div class="dynamo-faq__list" id="faq-list-{{ section.id }}">
+    <div class="faq-list" id="dynamo-faq-list-{{ section.id }}">
       {%- for block in section.blocks -%}
         {%- if block.type == 'faq' -%}
-          <div class="dynamo-faq__item" data-faq-item {{ block.shopify_attributes }}>
-            <button class="dynamo-faq__question" type="button" aria-expanded="false">
-              <span>{{ block.settings.question }}</span>
-              <svg class="dynamo-faq__question-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m6 9 6 6 6-6"></path>
-              </svg>
-            </button>
-            <div class="dynamo-faq__answer">
-              <p class="dynamo-faq__answer-text">{{ block.settings.answer }}</p>
-            </div>
+          {%- liquid
+            assign blk_bg = block.settings.card_bg | default: card_bg
+            assign blk_q_color = block.settings.question_color_override | default: question_color
+            assign blk_a_color = block.settings.answer_color_override | default: answer_color
+          -%}
+          <div class="faq" style="background: {{ blk_bg }};" {{ block.shopify_attributes }}>
+            <button class="faq-q" type="button" style="color: {{ blk_q_color }};">{{ block.settings.question }} <span class="faq-chev">▾</span></button>
+            <div class="faq-a" style="color: {{ blk_a_color }};">{{ block.settings.answer }}</div>
           </div>
         {%- endif -%}
       {%- endfor -%}
@@ -142,29 +110,15 @@
 </section>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const faqItems = document.querySelectorAll('#faq-list-{{ section.id }} [data-faq-item]');
-
-    faqItems.forEach(item => {
-      const button = item.querySelector('.dynamo-faq__question');
-
-      button.addEventListener('click', function() {
-        const isOpen = item.classList.contains('dynamo-faq__item--open');
-
-        // Close all items
-        faqItems.forEach(i => {
-          i.classList.remove('dynamo-faq__item--open');
-          i.querySelector('.dynamo-faq__question').setAttribute('aria-expanded', 'false');
-        });
-
-        // Toggle current item
-        if (!isOpen) {
-          item.classList.add('dynamo-faq__item--open');
-          button.setAttribute('aria-expanded', 'true');
-        }
+  (function() {
+    var list = document.getElementById('dynamo-faq-list-{{ section.id }}');
+    if (!list) return;
+    list.querySelectorAll('.faq').forEach(function(item) {
+      item.querySelector('.faq-q').addEventListener('click', function() {
+        item.classList.toggle('open');
       });
     });
-  });
+  })();
 </script>
 
 {% schema %}
@@ -173,36 +127,34 @@
   "tag": "section",
   "class": "dynamo-faq-section",
   "settings": [
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Frequently Asked Questions"
-    },
-    {
-      "type": "text",
-      "id": "subtitle",
-      "label": "Subtitle",
-      "default": "Everything you need to know about Delay Wipes"
-    }
+    { "type": "header", "content": "Section Colors" },
+    { "type": "color", "id": "section_bg_color", "label": "Section Background Color", "default": "#ffffff" },
+    { "type": "header", "content": "Title" },
+    { "type": "text", "id": "heading", "label": "Section Heading", "default": "Frequently Asked Questions" },
+    { "type": "color", "id": "title_color", "label": "Title Color", "default": "#125b68" },
+    { "type": "select", "id": "title_size", "label": "Title Size", "options": [{ "value": "clamp(1.25rem, 3vw, 2rem)", "label": "Small" }, { "value": "clamp(1.5rem, 4vw, 3rem)", "label": "Medium" }, { "value": "clamp(1.75rem, 5vw, 3.5rem)", "label": "Large" }], "default": "clamp(1.5rem, 4vw, 3rem)" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Everything you need to know about Delay Wipes" },
+    { "type": "color", "id": "subtitle_color", "label": "Subtitle Color", "default": "#484f56" },
+    { "type": "select", "id": "subtitle_size", "label": "Subtitle Size", "options": [{ "value": "0.85rem", "label": "Small" }, { "value": "0.95rem", "label": "Medium" }, { "value": "1.05rem", "label": "Large" }], "default": "0.95rem" },
+    { "type": "header", "content": "Card Defaults" },
+    { "type": "color", "id": "card_bg_color", "label": "Card Background Color", "default": "#ffffff" },
+    { "type": "color", "id": "card_border_color", "label": "Card Border Color", "default": "#c8cee0" },
+    { "type": "color", "id": "question_color", "label": "Question Text Color", "default": "#484f56" },
+    { "type": "select", "id": "question_size", "label": "Question Text Size", "options": [{ "value": "0.9rem", "label": "Small" }, { "value": "1rem", "label": "Medium" }, { "value": "1.1rem", "label": "Large" }], "default": "1rem" },
+    { "type": "color", "id": "answer_color", "label": "Answer Text Color", "default": "#484f56" },
+    { "type": "select", "id": "answer_size", "label": "Answer Text Size", "options": [{ "value": "0.8rem", "label": "Small" }, { "value": "0.9rem", "label": "Medium" }, { "value": "1rem", "label": "Large" }], "default": "0.9rem" }
   ],
   "blocks": [
     {
       "type": "faq",
       "name": "FAQ Item",
       "settings": [
-        {
-          "type": "text",
-          "id": "question",
-          "label": "Question",
-          "default": "How do Delay Wipes work?"
-        },
-        {
-          "type": "textarea",
-          "id": "answer",
-          "label": "Answer",
-          "default": "Delay Wipes contain 4% Benzocaine, a clinically tested topical anesthetic. When applied, it gently reduces sensitivity to help you maintain control and extend performance time without completely numbing the area."
-        }
+        { "type": "text", "id": "question", "label": "Question", "default": "How do Delay Wipes work?" },
+        { "type": "textarea", "id": "answer", "label": "Answer", "default": "They contain 4% Benzocaine, a clinically tested ingredient that temporarily reduces sensitivity to help extend performance time." },
+        { "type": "header", "content": "Block Colors (Override)" },
+        { "type": "color", "id": "card_bg", "label": "Card Background (override)", "default": "#ffffff" },
+        { "type": "color", "id": "question_color_override", "label": "Question Color (override)", "default": "#484f56" },
+        { "type": "color", "id": "answer_color_override", "label": "Answer Color (override)", "default": "#484f56" }
       ]
     }
   ],
@@ -211,55 +163,13 @@
       "name": "Dynamo FAQ",
       "category": "Content",
       "blocks": [
-        {
-          "type": "faq",
-          "settings": {
-            "question": "How do Delay Wipes work?",
-            "answer": "Delay Wipes contain 4% Benzocaine, a clinically tested topical anesthetic. When applied, it gently reduces sensitivity to help you maintain control and extend performance time without completely numbing the area."
-          }
-        },
-        {
-          "type": "faq",
-          "settings": {
-            "question": "Are Delay Wipes safe to use?",
-            "answer": "Yes. Delay Wipes are FDA-compliant and use a safe, medical-grade formula. They've been dermatologist tested and are designed to absorb completely without harmful transfer to partners."
-          }
-        },
-        {
-          "type": "faq",
-          "settings": {
-            "question": "How quickly do they start working?",
-            "answer": "Delay Wipes typically start working within 5 minutes of application. For best results, apply 5-10 minutes before intimacy."
-          }
-        },
-        {
-          "type": "faq",
-          "settings": {
-            "question": "Will there be transfer issues?",
-            "answer": "No. The formula is designed to absorb completely within 5 minutes. After absorption, there's no residue that can transfer to your partner."
-          }
-        },
-        {
-          "type": "faq",
-          "settings": {
-            "question": "How often can I use them?",
-            "answer": "You can use Delay Wipes as needed. Each wipe is individually wrapped for freshness and convenience. There's no daily limit, but follow the recommended single application per use."
-          }
-        },
-        {
-          "type": "faq",
-          "settings": {
-            "question": "Are they discreet?",
-            "answer": "Absolutely. Delay Wipes come in small, individually wrapped packets that fit easily in your wallet or pocket. They look like standard cleansing wipes, and shipping is always discreet."
-          }
-        },
-        {
-          "type": "faq",
-          "settings": {
-            "question": "Can I use them with condoms?",
-            "answer": "Yes, Delay Wipes are compatible with latex condoms. Apply the wipe, wait for it to absorb (about 5 minutes), then use a condom as normal."
-          }
-        }
+        { "type": "faq", "settings": { "question": "How do Delay Wipes work?", "answer": "They contain 4% Benzocaine, a clinically tested ingredient that temporarily reduces sensitivity to help extend performance time." } },
+        { "type": "faq", "settings": { "question": "Are Delay Wipes safe to use?", "answer": "Yes. FDA-compliant formula that's been clinically tested. Safe for regular use." } },
+        { "type": "faq", "settings": { "question": "How quickly do they start working?", "answer": "The formula begins working in approximately 5 minutes after application." } },
+        { "type": "faq", "settings": { "question": "Will there be transfer issues?", "answer": "No. Once absorbed, the formula remains localized with no harmful transfer." } },
+        { "type": "faq", "settings": { "question": "How often can I use them?", "answer": "Safe for regular use. No daily limits or dependency concerns." } },
+        { "type": "faq", "settings": { "question": "Are they discreet?", "answer": "Yes. Individually wrapped in small packets that look like standard cleansing wipes." } },
+        { "type": "faq", "settings": { "question": "Can I use them with condoms?", "answer": "Yes. Compatible with all condom types." } }
       ]
     }
   ]

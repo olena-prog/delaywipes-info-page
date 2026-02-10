@@ -1,353 +1,111 @@
 {% comment %}
   Dynamo Testimonials Section
-  - Carousel of video testimonials
-  - Support for video or image uploads
-  - Customer reviews with star ratings
-  - Statistics display
+  - Grid of customer testimonials with star ratings
+  - Trust statistics
+  - Customizable colors, text sizes, section/block backgrounds
 {% endcomment %}
 
 {{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign section_bg = section.settings.section_bg_color | default: '#ffffff'
+  assign title_color = section.settings.title_color | default: '#125b68'
+  assign title_size = section.settings.title_size | default: 'clamp(1.5rem, 4vw, 3rem)'
+  assign card_bg = section.settings.card_bg_color | default: '#ffffff'
+  assign card_border_color = section.settings.card_border_color | default: '#c8cee0'
+  assign quote_text_color = section.settings.quote_text_color | default: '#484f56'
+  assign quote_text_size = section.settings.quote_text_size | default: '0.85rem'
+  assign star_color = section.settings.star_color | default: '#ea5235'
+  assign author_name_color = section.settings.author_name_color | default: '#484f56'
+  assign author_role_color = section.settings.author_role_color | default: '#889aba'
+  assign stat_value_color = section.settings.stat_value_color | default: '#125b68'
+  assign stat_value_size = section.settings.stat_value_size | default: '1.5rem'
+  assign stat_label_color = section.settings.stat_label_color | default: '#484f56'
+  assign stat_label_size = section.settings.stat_label_size | default: '0.8rem'
+-%}
+
 <style>
-  .dynamo-testimonials {
-    padding: 2rem 0;
-    background: linear-gradient(to bottom right, rgba(26, 26, 46, 0.05), var(--dynamo-background), rgba(78, 205, 196, 0.1));
-    position: relative;
-    overflow: hidden;
+  #dynamo-testimonials-{{ section.id }} {
+    background: {{ section_bg }};
+    background-image: linear-gradient(135deg, rgba(18,91,104,0.05), transparent, rgba(120,255,142,0.06));
+    padding: 2rem 1rem;
   }
 
-  .dynamo-testimonials__decor {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-    pointer-events: none;
+  #dynamo-testimonials-{{ section.id }} .test-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: 2rem auto 0;
   }
 
-  .dynamo-testimonials__decor--top {
-    top: 0;
-    right: 0;
-    width: 16rem;
-    height: 16rem;
-    background-color: rgba(255, 107, 107, 0.2);
-  }
-
-  .dynamo-testimonials__decor--bottom {
-    bottom: 0;
-    left: 0;
-    width: 16rem;
-    height: 16rem;
-    background-color: rgba(78, 205, 196, 0.2);
-  }
-
-  /* Header */
-  .dynamo-testimonials__header {
-    text-align: center;
-    margin-bottom: 2rem;
-  }
-
-  .dynamo-testimonials__title {
-    font-size: var(--dynamo-font-size-3xl);
-    font-weight: 900;
-    color: var(--dynamo-primary);
-    text-transform: uppercase;
-    letter-spacing: -0.025em;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-testimonials__title {
-      font-size: var(--dynamo-font-size-4xl);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamo-testimonials__title {
-      font-size: var(--dynamo-font-size-5xl);
-    }
-  }
-
-  /* Carousel Container */
-  .dynamo-testimonials__carousel {
-    position: relative;
-    max-width: 72rem;
-    margin: 0 auto;
-    padding: 0 3rem;
-  }
-
-  .dynamo-testimonials__carousel-inner {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding: 0.5rem 0;
-  }
-
-  .dynamo-testimonials__carousel-inner::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-testimonials__carousel-inner {
-      gap: 1.5rem;
-    }
-  }
-
-  /* Navigation Buttons */
-  .dynamo-testimonials__nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    background: white;
-    border: 2px solid var(--dynamo-primary);
-    color: var(--dynamo-primary);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: var(--dynamo-shadow-medium);
-    transition: all var(--dynamo-transition-base);
-    z-index: 10;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-testimonials__nav {
-      display: flex;
-    }
-  }
-
-  .dynamo-testimonials__nav:hover {
-    background: rgba(255, 255, 255, 0.9);
-  }
-
-  .dynamo-testimonials__nav--prev {
-    left: -0.5rem;
-  }
-
-  .dynamo-testimonials__nav--next {
-    right: -0.5rem;
-  }
-
-  .dynamo-testimonials__nav svg {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  /* Testimonial Card */
-  .dynamo-testimonials__card {
-    flex: 0 0 90%;
-    scroll-snap-align: center;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(4px);
-    border-radius: var(--dynamo-radius-2xl);
-    overflow: hidden;
-    box-shadow: var(--dynamo-shadow-soft);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    transition: all var(--dynamo-transition-base);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-testimonials__card {
-      flex: 0 0 45%;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamo-testimonials__card {
-      flex: 0 0 30%;
-    }
-  }
-
-  .dynamo-testimonials__card:hover {
-    box-shadow: var(--dynamo-shadow-medium);
-  }
-
-  /* Media Container */
-  .dynamo-testimonials__media {
-    aspect-ratio: 3/4;
-    width: 100%;
-    overflow: hidden;
-    background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
-  }
-
-  .dynamo-testimonials__video,
-  .dynamo-testimonials__image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .dynamo-testimonials__placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 0.5rem;
-    color: var(--dynamo-muted-foreground);
-  }
-
-  .dynamo-testimonials__placeholder svg {
-    width: 2rem;
-    height: 2rem;
-    opacity: 0.5;
-  }
-
-  .dynamo-testimonials__placeholder-text {
-    font-size: var(--dynamo-font-size-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  /* Card Content */
-  .dynamo-testimonials__content {
+  #dynamo-testimonials-{{ section.id }} .test-card {
+    background: {{ card_bg }};
+    border-radius: 1rem;
     padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
+    box-shadow: 0 10px 30px -10px rgba(18,91,104,0.15);
+    border: 1px solid {{ card_border_color }};
   }
 
-  .dynamo-testimonials__quote-icon {
+  #dynamo-testimonials-{{ section.id }} .test-quote {
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 50%;
-    background: linear-gradient(to bottom right, var(--dynamo-secondary), var(--dynamo-accent));
+    background: linear-gradient(135deg, var(--dynamo-secondary), var(--dynamo-accent));
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--dynamo-shadow-coral);
-    margin-bottom: 1rem;
-  }
-
-  .dynamo-testimonials__quote-icon svg {
-    width: 1.25rem;
-    height: 1.25rem;
-    color: white;
-  }
-
-  /* Star Rating */
-  .dynamo-testimonials__stars {
-    display: flex;
-    gap: 0.25rem;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 900;
     margin-bottom: 0.75rem;
   }
 
-  .dynamo-testimonials__star {
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--dynamo-secondary);
-    fill: var(--dynamo-secondary);
+  #dynamo-testimonials-{{ section.id }} .stars {
+    color: {{ star_color }};
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
   }
 
-  /* Quote Text */
-  .dynamo-testimonials__quote {
-    font-size: var(--dynamo-font-size-sm);
-    color: rgba(26, 26, 46, 0.8);
+  #dynamo-testimonials-{{ section.id }} .test-text {
+    font-size: {{ quote_text_size }};
+    color: {{ quote_text_color }};
     line-height: 1.6;
     margin-bottom: 1rem;
-    flex: 1;
   }
 
-  /* Author */
-  .dynamo-testimonials__author {
+  #dynamo-testimonials-{{ section.id }} .test-author {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     padding-top: 1rem;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-top: 1px solid rgba(200,206,224,0.3);
   }
 
-  .dynamo-testimonials__avatar {
+  #dynamo-testimonials-{{ section.id }} .author-av {
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 50%;
-    background: linear-gradient(to bottom right, var(--dynamo-primary), var(--dynamo-accent));
+    background: linear-gradient(135deg, var(--dynamo-primary), var(--dynamo-accent));
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: #fff;
     font-weight: 700;
-    font-size: var(--dynamo-font-size-sm);
-    box-shadow: var(--dynamo-shadow-medium);
   }
 
-  .dynamo-testimonials__name {
-    font-size: var(--dynamo-font-size-sm);
+  #dynamo-testimonials-{{ section.id }} .author-name {
     font-weight: 600;
-    color: var(--dynamo-foreground);
+    font-size: 0.85rem;
+    color: {{ author_name_color }};
   }
 
-  .dynamo-testimonials__label {
-    font-size: var(--dynamo-font-size-xs);
-    color: var(--dynamo-muted-foreground);
+  #dynamo-testimonials-{{ section.id }} .author-role {
+    font-size: 0.7rem;
+    color: {{ author_role_color }};
   }
 
-  /* Pagination Dots */
-  .dynamo-testimonials__pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 2rem;
-  }
-
-  .dynamo-testimonials__dot {
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
-    background: rgba(26, 26, 46, 0.3);
-    border: none;
-    cursor: pointer;
-    transition: all var(--dynamo-transition-base);
-    padding: 0;
-  }
-
-  .dynamo-testimonials__dot:hover {
-    background: rgba(26, 26, 46, 0.5);
-  }
-
-  .dynamo-testimonials__dot--active {
-    width: 2rem;
-    border-radius: var(--dynamo-radius-full);
-    background: var(--dynamo-primary);
-  }
-
-  .dynamo-testimonials__mobile-nav {
-    display: flex;
-    padding: 0.5rem;
-    border-radius: 50%;
-    background: rgba(26, 26, 46, 0.1);
-    border: none;
-    cursor: pointer;
-    transition: all var(--dynamo-transition-base);
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-testimonials__mobile-nav {
-      display: none;
-    }
-  }
-
-  .dynamo-testimonials__mobile-nav:hover {
-    background: rgba(26, 26, 46, 0.2);
-  }
-
-  .dynamo-testimonials__mobile-nav svg {
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--dynamo-primary);
-  }
-
-  /* Statistics */
-  .dynamo-testimonials__stats {
+  #dynamo-testimonials-{{ section.id }} .trust-stats {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -355,242 +113,72 @@
     margin-top: 2rem;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-testimonials__stats {
-      gap: 2rem;
-    }
-  }
-
-  .dynamo-testimonials__stat {
+  #dynamo-testimonials-{{ section.id }} .trust-stat {
     text-align: center;
   }
 
-  .dynamo-testimonials__stat-value {
-    font-size: var(--dynamo-font-size-2xl);
+  #dynamo-testimonials-{{ section.id }} .trust-stat .val {
+    font-size: {{ stat_value_size }};
     font-weight: 900;
-    color: var(--dynamo-primary);
-    margin-bottom: 0.25rem;
+    color: {{ stat_value_color }};
+  }
+
+  #dynamo-testimonials-{{ section.id }} .trust-stat .lbl {
+    font-size: {{ stat_label_size }};
+    color: {{ stat_label_color }};
   }
 
   @media (min-width: 768px) {
-    .dynamo-testimonials__stat-value {
-      font-size: var(--dynamo-font-size-3xl);
-    }
+    #dynamo-testimonials-{{ section.id }} .test-grid { grid-template-columns: repeat(2, 1fr); }
   }
 
-  .dynamo-testimonials__stat-label {
-    font-size: var(--dynamo-font-size-sm);
-    font-weight: 500;
-    color: rgba(26, 26, 46, 0.7);
+  @media (min-width: 1024px) {
+    #dynamo-testimonials-{{ section.id }} .test-grid { grid-template-columns: repeat(3, 1fr); }
   }
 </style>
 
-<section class="dynamo-section dynamo-testimonials" data-section-id="{{ section.id }}">
-  <div class="dynamo-testimonials__decor dynamo-testimonials__decor--top"></div>
-  <div class="dynamo-testimonials__decor dynamo-testimonials__decor--bottom"></div>
+<section id="dynamo-testimonials-{{ section.id }}" class="dynamo-section" data-section-id="{{ section.id }}">
+  <div class="dynamo-container">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="dynamo-section-title" style="color: {{ title_color }}; font-size: {{ title_size }};">{{ section.settings.heading }}</h2>
+    {%- endif -%}
 
-  <div class="dynamo-container" style="position: relative; z-index: 10;">
-    {%- comment -%} Header {%- endcomment -%}
-    <div class="dynamo-testimonials__header">
-      {%- if section.settings.heading != blank -%}
-        <h2 class="dynamo-testimonials__title">{{ section.settings.heading }}</h2>
-      {%- endif -%}
-    </div>
-
-    {%- comment -%} Carousel {%- endcomment -%}
-    <div class="dynamo-testimonials__carousel">
-      <div class="dynamo-testimonials__carousel-inner" id="testimonials-carousel-{{ section.id }}">
-        {%- for block in section.blocks -%}
-          {%- if block.type == 'testimonial' -%}
-            <div class="dynamo-testimonials__card" {{ block.shopify_attributes }}>
-              <div class="dynamo-testimonials__media">
-                {%- if block.settings.video_url != blank -%}
-                  <video
-                    src="{{ block.settings.video_url }}"
-                    class="dynamo-testimonials__video"
-                    autoplay
-                    loop
-                    muted
-                    playsinline
-                  ></video>
-                {%- elsif block.settings.image != blank -%}
-                  <img
-                    src="{{ block.settings.image | image_url: width: 600 }}"
-                    alt="{{ block.settings.name }}"
-                    class="dynamo-testimonials__image"
-                    loading="lazy"
-                  >
-                {%- else -%}
-                  <div class="dynamo-testimonials__placeholder">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m22 8-6 4 6 4V8Z"></path>
-                      <rect width="14" height="12" x="2" y="6" rx="2" ry="2"></rect>
-                    </svg>
-                    <span class="dynamo-testimonials__placeholder-text">Upload Video/Image</span>
-                  </div>
-                {%- endif -%}
-              </div>
-
-              <div class="dynamo-testimonials__content">
-                <div class="dynamo-testimonials__quote-icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path>
-                    <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path>
-                  </svg>
-                </div>
-
-                <div class="dynamo-testimonials__stars">
-                  {%- for i in (1..5) -%}
-                    <svg class="dynamo-testimonials__star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
-                    </svg>
-                  {%- endfor -%}
-                </div>
-
-                <p class="dynamo-testimonials__quote">"{{ block.settings.quote }}"</p>
-
-                <div class="dynamo-testimonials__author">
-                  <div class="dynamo-testimonials__avatar">{{ block.settings.name | slice: 0 }}</div>
-                  <div>
-                    <p class="dynamo-testimonials__name">{{ block.settings.name }}</p>
-                    <p class="dynamo-testimonials__label">Verified Customer</p>
-                  </div>
-                </div>
+    <div class="test-grid">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'testimonial' -%}
+          {%- liquid
+            assign block_bg = block.settings.card_bg | default: card_bg
+            assign block_text_color = block.settings.text_color | default: quote_text_color
+          -%}
+          <div class="test-card" style="background: {{ block_bg }};" {{ block.shopify_attributes }}>
+            <div class="test-quote">"</div>
+            <div class="stars">★★★★★</div>
+            <p class="test-text" style="color: {{ block_text_color }};">"{{ block.settings.quote }}"</p>
+            <div class="test-author">
+              <div class="author-av">{{ block.settings.name | slice: 0 }}</div>
+              <div>
+                <div class="author-name">{{ block.settings.name }}</div>
+                <div class="author-role">{{ block.settings.role | default: 'Verified Customer' }}</div>
               </div>
             </div>
-          {%- endif -%}
-        {%- endfor -%}
-      </div>
-
-      {%- comment -%} Navigation {%- endcomment -%}
-      <button class="dynamo-testimonials__nav dynamo-testimonials__nav--prev" aria-label="Previous">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m12 19-7-7 7-7"></path>
-          <path d="M19 12H5"></path>
-        </svg>
-      </button>
-      <button class="dynamo-testimonials__nav dynamo-testimonials__nav--next" aria-label="Next">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12h14"></path>
-          <path d="m12 5 7 7-7 7"></path>
-        </svg>
-      </button>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
     </div>
 
-    {%- comment -%} Pagination {%- endcomment -%}
-    <div class="dynamo-testimonials__pagination">
-      <button class="dynamo-testimonials__mobile-nav" aria-label="Previous">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m15 18-6-6 6-6"></path>
-        </svg>
-      </button>
-
-      <div style="display: flex; gap: 0.5rem;">
-        {%- assign testimonial_count = 0 -%}
-        {%- for block in section.blocks -%}
-          {%- if block.type == 'testimonial' -%}
-            {%- assign testimonial_count = testimonial_count | plus: 1 -%}
-          {%- endif -%}
-        {%- endfor -%}
-
-        {%- for i in (1..testimonial_count) -%}
-          <button class="dynamo-testimonials__dot{% if i == 1 %} dynamo-testimonials__dot--active{% endif %}" aria-label="Go to slide {{ i }}"></button>
-        {%- endfor -%}
-      </div>
-
-      <button class="dynamo-testimonials__mobile-nav" aria-label="Next">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m9 18 6-6-6-6"></path>
-        </svg>
-      </button>
-    </div>
-
-    {%- comment -%} Statistics {%- endcomment -%}
-    <div class="dynamo-testimonials__stats">
+    <div class="trust-stats">
       {%- if section.settings.stat_1_value != blank -%}
-        <div class="dynamo-testimonials__stat">
-          <p class="dynamo-testimonials__stat-value">{{ section.settings.stat_1_value }}</p>
-          <p class="dynamo-testimonials__stat-label">{{ section.settings.stat_1_label }}</p>
-        </div>
+        <div class="trust-stat"><div class="val">{{ section.settings.stat_1_value }}</div><div class="lbl">{{ section.settings.stat_1_label }}</div></div>
       {%- endif -%}
-
       {%- if section.settings.stat_2_value != blank -%}
-        <div class="dynamo-testimonials__stat">
-          <p class="dynamo-testimonials__stat-value">{{ section.settings.stat_2_value }}</p>
-          <p class="dynamo-testimonials__stat-label">{{ section.settings.stat_2_label }}</p>
-        </div>
+        <div class="trust-stat"><div class="val">{{ section.settings.stat_2_value }}</div><div class="lbl">{{ section.settings.stat_2_label }}</div></div>
       {%- endif -%}
-
       {%- if section.settings.stat_3_value != blank -%}
-        <div class="dynamo-testimonials__stat">
-          <p class="dynamo-testimonials__stat-value">{{ section.settings.stat_3_value }}</p>
-          <p class="dynamo-testimonials__stat-label">{{ section.settings.stat_3_label }}</p>
-        </div>
+        <div class="trust-stat"><div class="val">{{ section.settings.stat_3_value }}</div><div class="lbl">{{ section.settings.stat_3_label }}</div></div>
       {%- endif -%}
     </div>
   </div>
 </section>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const carousel = document.getElementById('testimonials-carousel-{{ section.id }}');
-    if (!carousel) return;
-
-    const cards = carousel.querySelectorAll('.dynamo-testimonials__card');
-    const dots = carousel.closest('.dynamo-testimonials').querySelectorAll('.dynamo-testimonials__dot');
-    const prevBtns = carousel.closest('.dynamo-testimonials').querySelectorAll('.dynamo-testimonials__nav--prev, .dynamo-testimonials__mobile-nav:first-of-type');
-    const nextBtns = carousel.closest('.dynamo-testimonials').querySelectorAll('.dynamo-testimonials__nav--next, .dynamo-testimonials__mobile-nav:last-of-type');
-
-    let currentIndex = 0;
-
-    function scrollToIndex(index) {
-      if (cards[index]) {
-        cards[index].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        updateDots(index);
-        currentIndex = index;
-      }
-    }
-
-    function updateDots(index) {
-      dots.forEach((dot, i) => {
-        dot.classList.toggle('dynamo-testimonials__dot--active', i === index);
-      });
-    }
-
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => scrollToIndex(i));
-    });
-
-    prevBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentIndex = Math.max(0, currentIndex - 1);
-        scrollToIndex(currentIndex);
-      });
-    });
-
-    nextBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentIndex = Math.min(cards.length - 1, currentIndex + 1);
-        scrollToIndex(currentIndex);
-      });
-    });
-
-    // Update dots on scroll
-    let scrollTimeout;
-    carousel.addEventListener('scroll', () => {
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        const scrollLeft = carousel.scrollLeft;
-        const cardWidth = cards[0]?.offsetWidth || 0;
-        const newIndex = Math.round(scrollLeft / cardWidth);
-        if (newIndex !== currentIndex) {
-          currentIndex = newIndex;
-          updateDots(currentIndex);
-        }
-      }, 100);
-    });
-  });
-</script>
 
 {% schema %}
 {
@@ -599,14 +187,97 @@
   "class": "dynamo-testimonials-section",
   "settings": [
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Real Results, Real Stories"
+      "type": "header",
+      "content": "Section Colors"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section Background Color",
+      "default": "#ffffff"
     },
     {
       "type": "header",
-      "content": "Statistics"
+      "content": "Title"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Real Results, Real Stories"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title Color",
+      "default": "#125b68"
+    },
+    {
+      "type": "select",
+      "id": "title_size",
+      "label": "Title Size",
+      "options": [
+        { "value": "clamp(1.25rem, 3vw, 2rem)", "label": "Small" },
+        { "value": "clamp(1.5rem, 4vw, 3rem)", "label": "Medium" },
+        { "value": "clamp(1.75rem, 5vw, 3.5rem)", "label": "Large" }
+      ],
+      "default": "clamp(1.5rem, 4vw, 3rem)"
+    },
+    {
+      "type": "header",
+      "content": "Card Defaults"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card Border Color",
+      "default": "#c8cee0"
+    },
+    {
+      "type": "color",
+      "id": "quote_text_color",
+      "label": "Quote Text Color",
+      "default": "#484f56"
+    },
+    {
+      "type": "select",
+      "id": "quote_text_size",
+      "label": "Quote Text Size",
+      "options": [
+        { "value": "0.75rem", "label": "Small" },
+        { "value": "0.85rem", "label": "Medium" },
+        { "value": "0.95rem", "label": "Large" },
+        { "value": "1.05rem", "label": "Extra Large" }
+      ],
+      "default": "0.85rem"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star Rating Color",
+      "default": "#ea5235"
+    },
+    {
+      "type": "color",
+      "id": "author_name_color",
+      "label": "Author Name Color",
+      "default": "#484f56"
+    },
+    {
+      "type": "color",
+      "id": "author_role_color",
+      "label": "Author Role Color",
+      "default": "#889aba"
+    },
+    {
+      "type": "header",
+      "content": "Trust Statistics"
     },
     {
       "type": "text",
@@ -643,6 +314,41 @@
       "id": "stat_3_label",
       "label": "Stat 3 Label",
       "default": "Would Recommend"
+    },
+    {
+      "type": "color",
+      "id": "stat_value_color",
+      "label": "Stat Value Color",
+      "default": "#125b68"
+    },
+    {
+      "type": "select",
+      "id": "stat_value_size",
+      "label": "Stat Value Size",
+      "options": [
+        { "value": "1.25rem", "label": "Small" },
+        { "value": "1.5rem", "label": "Medium" },
+        { "value": "1.75rem", "label": "Large" },
+        { "value": "2rem", "label": "Extra Large" }
+      ],
+      "default": "1.5rem"
+    },
+    {
+      "type": "color",
+      "id": "stat_label_color",
+      "label": "Stat Label Color",
+      "default": "#484f56"
+    },
+    {
+      "type": "select",
+      "id": "stat_label_size",
+      "label": "Stat Label Size",
+      "options": [
+        { "value": "0.7rem", "label": "Small" },
+        { "value": "0.8rem", "label": "Medium" },
+        { "value": "0.9rem", "label": "Large" }
+      ],
+      "default": "0.8rem"
     }
   ],
   "blocks": [
@@ -651,28 +357,38 @@
       "name": "Testimonial",
       "settings": [
         {
-          "type": "text",
-          "id": "video_url",
-          "label": "Video URL (External)",
-          "info": "Enter a direct video URL (e.g., .mp4 file URL)"
-        },
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image (if no video)",
-          "info": "Recommended: 600x800px (3:4 ratio)"
-        },
-        {
           "type": "textarea",
           "id": "quote",
           "label": "Customer Quote",
-          "default": "Game changer. I was skeptical at first, but these wipes actually work. No weird side effects, no issues. Just the confidence I was looking for."
+          "default": "Game changer. These wipes actually work."
         },
         {
           "type": "text",
           "id": "name",
           "label": "Customer Name",
           "default": "Mike R."
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "Customer Role/Label",
+          "default": "Verified Customer"
+        },
+        {
+          "type": "header",
+          "content": "Block Colors (Override)"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card Background (override)",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Quote Text Color (override)",
+          "default": "#484f56"
         }
       ]
     }
@@ -682,27 +398,12 @@
       "name": "Dynamo Testimonials",
       "category": "Social Proof",
       "blocks": [
-        {
-          "type": "testimonial",
-          "settings": {
-            "quote": "Game changer. I was skeptical at first, but these wipes actually work. No weird side effects, no issues. Just the confidence I was looking for.",
-            "name": "Mike R."
-          }
-        },
-        {
-          "type": "testimonial",
-          "settings": {
-            "quote": "Finally something that works without the awkwardness of pills or strict timing. Worth every penny.",
-            "name": "David K."
-          }
-        },
-        {
-          "type": "testimonial",
-          "settings": {
-            "quote": "I've tried everything - pills, creams, you name it. These wipes are discreet, easy to use, and they actually work. My only regret is not finding them sooner.",
-            "name": "Jason T."
-          }
-        }
+        { "type": "testimonial", "settings": { "quote": "Game changer. I was skeptical at first, but these wipes actually work. No weird side effects, no issues. Just the confidence I was looking for.", "name": "Mike R." } },
+        { "type": "testimonial", "settings": { "quote": "Finally something that works without the awkwardness of pills or strict timing. Worth every penny.", "name": "David K." } },
+        { "type": "testimonial", "settings": { "quote": "I've tried everything - pills, creams, you name it. These wipes are discreet, easy to use, and they actually work. My only regret is not finding them sooner.", "name": "Jason T." } },
+        { "type": "testimonial", "settings": { "quote": "This gave me the confidence boost I desperately needed. I was embarrassed to even discuss the issue, but now I don't worry about it.", "name": "Chris M." } },
+        { "type": "testimonial", "settings": { "quote": "Clean, effective, and incredibly discreet. I keep a pack in my gym bag and drawer. Works exactly as described.", "name": "Ryan P." } },
+        { "type": "testimonial", "settings": { "quote": "Best investment I've made in my wellness this year. No complications, just better control over performance time.", "name": "Brandon L." } }
       ]
     }
   ]

@@ -1,299 +1,164 @@
 {% comment %}
   Dynamo Wellness Kits Section
-  - 4 kit products with image uploads
+  - 4 kit products with images
   - Benefits list
   - CTA button
+  - Customizable colors, text sizes, section/block backgrounds
 {% endcomment %}
 
 {{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign section_bg = section.settings.section_bg_color | default: '#ffffff'
+  assign title_color = section.settings.title_color | default: '#125b68'
+  assign title_size = section.settings.title_size | default: 'clamp(1.5rem, 4vw, 3rem)'
+  assign subtitle_color = section.settings.subtitle_color | default: '#484f56'
+  assign subtitle_size = section.settings.subtitle_size | default: '0.95rem'
+  assign kit_name_color = section.settings.kit_name_color | default: '#125b68'
+  assign kit_name_size = section.settings.kit_name_size | default: '1rem'
+  assign kit_desc_color = section.settings.kit_desc_color | default: '#484f56'
+  assign kit_desc_size = section.settings.kit_desc_size | default: '0.8rem'
+  assign kit_price_color = section.settings.kit_price_color | default: '#ea5235'
+  assign kit_card_bg = section.settings.kit_card_bg | default: '#ffffff'
+  assign kit_btn_bg = section.settings.kit_btn_bg | default: '#ea5235'
+  assign kit_btn_color = section.settings.kit_btn_color | default: '#ffffff'
+  assign benefits_bg = section.settings.benefits_bg_color | default: '#125b68'
+  assign benefits_title_color = section.settings.benefits_title_color | default: '#ffffff'
+  assign benefits_title_size = section.settings.benefits_title_size | default: '1.15rem'
+  assign benefits_text_color = section.settings.benefits_text_color | default: '#ffffff'
+  assign benefits_text_size = section.settings.benefits_text_size | default: '0.85rem'
+  assign cta_btn_bg = section.settings.cta_btn_bg | default: '#ea5235'
+  assign cta_btn_color = section.settings.cta_btn_color | default: '#ffffff'
+-%}
+
 <style>
-  .dynamo-kits {
-    padding: 2.5rem 0 3rem;
-    background: linear-gradient(to bottom, var(--dynamo-background), rgba(26, 26, 46, 0.05));
-    position: relative;
-    overflow: hidden;
+  #dynamo-kits-{{ section.id }} {
+    padding: 2rem 1rem;
+    background: {{ section_bg }};
+    background-image: linear-gradient(to bottom, transparent, rgba(18,91,104,0.03));
   }
 
-  .dynamo-kits__decor {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-    pointer-events: none;
-    opacity: 0.1;
-  }
-
-  .dynamo-kits__decor--1 {
-    top: 0;
-    left: 25%;
-    width: 16rem;
-    height: 16rem;
-    background: var(--dynamo-valentine-pink);
-  }
-
-  .dynamo-kits__decor--2 {
-    bottom: 0;
-    right: 25%;
-    width: 24rem;
-    height: 24rem;
-    background: var(--dynamo-secondary);
-  }
-
-  .dynamo-kits__content {
-    max-width: 72rem;
-    margin: 0 auto;
-    position: relative;
-    z-index: 10;
-  }
-
-  .dynamo-kits__header {
-    text-align: center;
-    margin-bottom: 2rem;
-  }
-
-  .dynamo-kits__title {
-    font-size: var(--dynamo-font-size-3xl);
-    font-weight: 900;
-    color: var(--dynamo-primary);
-    text-transform: uppercase;
-    letter-spacing: -0.025em;
-    margin-bottom: 0.5rem;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-kits__title {
-      font-size: var(--dynamo-font-size-4xl);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamo-kits__title {
-      font-size: var(--dynamo-font-size-5xl);
-    }
-  }
-
-  .dynamo-kits__subtitle {
-    font-size: var(--dynamo-font-size-base);
-    color: var(--dynamo-muted-foreground);
-    max-width: 42rem;
-    margin: 0 auto;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-kits__subtitle {
-      font-size: var(--dynamo-font-size-xl);
-    }
-  }
-
-  /* Products Grid */
-  .dynamo-kits__grid {
+  #dynamo-kits-{{ section.id }} .kits-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;
-    margin-bottom: 3rem;
+    margin: 2rem auto;
+    max-width: 1100px;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-kits__grid {
-      gap: 1.5rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamo-kits__grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  .dynamo-kits__product {
-    background: var(--dynamo-background);
-    border-radius: var(--dynamo-radius-2xl);
-    border: 2px solid rgba(26, 26, 46, 0.1);
-    box-shadow: var(--dynamo-shadow-soft);
+  #dynamo-kits-{{ section.id }} .kit {
+    background: {{ kit_card_bg }};
+    border-radius: 1rem;
+    border: 2px solid rgba(18,91,104,0.1);
     overflow: hidden;
-    transition: all var(--dynamo-transition-base);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+    transition: all 0.3s;
   }
 
-  .dynamo-kits__product:hover {
-    border-color: rgba(255, 107, 107, 0.4);
+  #dynamo-kits-{{ section.id }} .kit:hover {
+    border-color: rgba(234,82,53,0.4);
     box-shadow: var(--dynamo-shadow-bold);
   }
 
-  .dynamo-kits__product-image-wrap {
+  #dynamo-kits-{{ section.id }} .kit-img {
     aspect-ratio: 1;
-    background: linear-gradient(to bottom right, rgba(26, 26, 46, 0.05), rgba(255, 107, 107, 0.1));
+    background: linear-gradient(135deg, rgba(18,91,104,0.03), rgba(234,82,53,0.06));
     position: relative;
     overflow: hidden;
   }
 
-  .dynamo-kits__product-badge {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 10;
-    padding: 0.25rem 0.625rem;
-    font-size: var(--dynamo-font-size-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    border-radius: var(--dynamo-radius-full);
-    background: var(--dynamo-secondary);
-    color: white;
-  }
-
-  .dynamo-kits__product-image {
+  #dynamo-kits-{{ section.id }} .kit-img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform var(--dynamo-transition-smooth);
+    transition: transform 0.3s;
   }
 
-  .dynamo-kits__product:hover .dynamo-kits__product-image {
-    transform: scale(1.05);
-  }
+  #dynamo-kits-{{ section.id }} .kit:hover .kit-img img { transform: scale(1.05); }
 
-  .dynamo-kits__product-placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
-  }
-
-  .dynamo-kits__product-placeholder-text {
-    font-size: var(--dynamo-font-size-xs);
-    color: var(--dynamo-muted-foreground);
-    text-transform: uppercase;
-    text-align: center;
-    padding: 1rem;
-  }
-
-  .dynamo-kits__product-content {
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-  }
-
-  .dynamo-kits__product-title {
-    font-size: var(--dynamo-font-size-lg);
+  #dynamo-kits-{{ section.id }} .kit-bdg {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: var(--dynamo-secondary);
+    color: #fff;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.6rem;
     font-weight: 700;
-    color: var(--dynamo-primary);
     text-transform: uppercase;
-    letter-spacing: -0.01em;
-    margin-bottom: 0.25rem;
   }
 
-  .dynamo-kits__product-desc {
-    font-size: var(--dynamo-font-size-sm);
-    color: var(--dynamo-muted-foreground);
-    line-height: 1.5;
-    flex-grow: 1;
-    margin-bottom: 0.75rem;
+  #dynamo-kits-{{ section.id }} .kit-body { padding: 1rem; }
+
+  #dynamo-kits-{{ section.id }} .kit-name {
+    font-size: {{ kit_name_size }};
+    font-weight: 700;
+    color: {{ kit_name_color }};
+    text-transform: uppercase;
   }
 
-  .dynamo-kits__product-price {
+  #dynamo-kits-{{ section.id }} .kit-desc {
+    font-size: {{ kit_desc_size }};
+    color: {{ kit_desc_color }};
+    margin: 0.5rem 0;
+  }
+
+  #dynamo-kits-{{ section.id }} .kit-pr {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.75rem;
   }
 
-  .dynamo-kits__product-price-current {
-    font-size: var(--dynamo-font-size-xl);
+  #dynamo-kits-{{ section.id }} .kit-new {
+    font-size: 1.15rem;
     font-weight: 700;
-    color: var(--dynamo-secondary);
+    color: {{ kit_price_color }};
   }
 
-  .dynamo-kits__product-price-original {
-    font-size: var(--dynamo-font-size-sm);
-    color: var(--dynamo-muted-foreground);
+  #dynamo-kits-{{ section.id }} .kit-old {
+    font-size: 0.8rem;
+    color: var(--dynamo-muted);
     text-decoration: line-through;
   }
 
-  .dynamo-kits__product-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    font-family: var(--dynamo-font-family);
-    font-size: var(--dynamo-font-size-sm);
-    font-weight: 700;
-    text-transform: uppercase;
-    text-decoration: none;
-    background: var(--dynamo-secondary);
-    color: white;
-    border-radius: var(--dynamo-radius-md);
-    box-shadow: var(--dynamo-shadow-coral);
-    transition: all var(--dynamo-transition-base);
+  #dynamo-kits-{{ section.id }} .kit .dynamo-btn-pill {
+    background: {{ kit_btn_bg }};
+    color: {{ kit_btn_color }};
   }
 
-  .dynamo-kits__product-btn:hover {
-    transform: scale(1.05);
-    background: rgba(255, 107, 107, 0.9);
-  }
-
-  /* Benefits Box */
-  .dynamo-kits__benefits {
-    background: var(--dynamo-primary);
-    border-radius: var(--dynamo-radius-2xl);
-    padding: 1.5rem;
+  #dynamo-kits-{{ section.id }} .kits-why {
+    background: {{ benefits_bg }};
+    border-radius: 1rem;
+    padding: 1.5rem 2rem;
     margin-bottom: 2rem;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-kits__benefits {
-      padding: 2rem;
-    }
-  }
-
-  .dynamo-kits__benefits-title {
-    font-size: var(--dynamo-font-size-xl);
-    font-weight: 700;
-    color: white;
-    text-transform: uppercase;
+  #dynamo-kits-{{ section.id }} .kits-why h3 {
+    color: {{ benefits_title_color }};
     text-align: center;
-    margin-bottom: 1.5rem;
+    font-size: {{ benefits_title_size }};
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-kits__benefits-title {
-      font-size: var(--dynamo-font-size-2xl);
-    }
-  }
-
-  .dynamo-kits__benefits-grid {
+  #dynamo-kits-{{ section.id }} .kw-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
-  @media (min-width: 640px) {
-    .dynamo-kits__benefits-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamo-kits__benefits-grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  .dynamo-kits__benefit {
+  #dynamo-kits-{{ section.id }} .kw-item {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    background: rgba(255,255,255,0.1);
+    border-radius: 0.75rem;
     padding: 0.75rem 1rem;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: var(--dynamo-radius-xl);
   }
 
-  .dynamo-kits__benefit-icon {
+  #dynamo-kits-{{ section.id }} .kw-check {
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 50%;
@@ -302,172 +167,95 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 900;
   }
 
-  .dynamo-kits__benefit-icon svg {
-    width: 1rem;
-    height: 1rem;
-    color: white;
-  }
-
-  .dynamo-kits__benefit-text {
-    font-size: var(--dynamo-font-size-sm);
+  #dynamo-kits-{{ section.id }} .kw-text {
+    font-size: {{ benefits_text_size }};
     font-weight: 500;
-    color: white;
+    color: {{ benefits_text_color }};
   }
 
-  /* CTA */
-  .dynamo-kits__cta {
-    text-align: center;
+  #dynamo-kits-{{ section.id }} .kits-cta .dynamo-btn-pill {
+    background: {{ cta_btn_bg }};
+    color: {{ cta_btn_color }};
   }
 
-  .dynamo-kits__cta-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem 2.5rem;
-    font-family: var(--dynamo-font-family);
-    font-size: var(--dynamo-font-size-base);
-    font-weight: 700;
-    text-transform: uppercase;
-    text-decoration: none;
-    background: var(--dynamo-secondary);
-    color: white;
-    border-radius: var(--dynamo-radius-full);
-    box-shadow: var(--dynamo-shadow-coral);
-    transition: all var(--dynamo-transition-base);
+  @media (min-width: 640px) {
+    #dynamo-kits-{{ section.id }} .kw-grid { grid-template-columns: 1fr 1fr; }
   }
-
-  @media (min-width: 768px) {
-    .dynamo-kits__cta-btn {
-      font-size: var(--dynamo-font-size-lg);
-    }
-  }
-
-  .dynamo-kits__cta-btn:hover {
-    transform: scale(1.05);
-    background: rgba(255, 107, 107, 0.9);
+  @media (min-width: 1024px) {
+    #dynamo-kits-{{ section.id }} .kits-grid { grid-template-columns: repeat(4, 1fr); }
+    #dynamo-kits-{{ section.id }} .kw-grid { grid-template-columns: repeat(4, 1fr); }
   }
 </style>
 
-<section class="dynamo-section dynamo-kits" data-section-id="{{ section.id }}">
-  <div class="dynamo-kits__decor dynamo-kits__decor--1"></div>
-  <div class="dynamo-kits__decor dynamo-kits__decor--2"></div>
-
+<section id="dynamo-kits-{{ section.id }}" class="dynamo-section" data-section-id="{{ section.id }}">
   <div class="dynamo-container">
-    <div class="dynamo-kits__content">
-      <div class="dynamo-kits__header">
-        {%- if section.settings.heading != blank -%}
-          <h2 class="dynamo-kits__title">{{ section.settings.heading }}</h2>
-        {%- endif -%}
-        {%- if section.settings.subtitle != blank -%}
-          <p class="dynamo-kits__subtitle">{{ section.settings.subtitle }}</p>
-        {%- endif -%}
-      </div>
+    {%- if section.settings.heading != blank -%}
+      <h2 class="dynamo-section-title" style="color: {{ title_color }}; font-size: {{ title_size }};">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subtitle != blank -%}
+      <p class="dynamo-section-body" style="color: {{ subtitle_color }}; font-size: {{ subtitle_size }};">{{ section.settings.subtitle }}</p>
+    {%- endif -%}
 
-      <div class="dynamo-kits__grid">
-        {%- for block in section.blocks -%}
-          {%- if block.type == 'kit' -%}
-            <div class="dynamo-kits__product" {{ block.shopify_attributes }}>
-              <div class="dynamo-kits__product-image-wrap">
-                {%- if block.settings.badge != blank -%}
-                  <span class="dynamo-kits__product-badge">{{ block.settings.badge }}</span>
-                {%- endif -%}
-                {%- if block.settings.image != blank -%}
-                  <img
-                    src="{{ block.settings.image | image_url: width: 600 }}"
-                    alt="{{ block.settings.title }}"
-                    class="dynamo-kits__product-image"
-                    loading="lazy"
-                  >
-                {%- else -%}
-                  <div class="dynamo-kits__product-placeholder">
-                    <span class="dynamo-kits__product-placeholder-text">Upload Kit Image</span>
-                  </div>
-                {%- endif -%}
-              </div>
-              <div class="dynamo-kits__product-content">
-                {%- if block.settings.title != blank -%}
-                  <h3 class="dynamo-kits__product-title">{{ block.settings.title }}</h3>
-                {%- endif -%}
-                {%- if block.settings.description != blank -%}
-                  <p class="dynamo-kits__product-desc">{{ block.settings.description }}</p>
-                {%- endif -%}
-                <div class="dynamo-kits__product-price">
-                  {%- if block.settings.price != blank -%}
-                    <span class="dynamo-kits__product-price-current">{{ block.settings.price }}</span>
-                  {%- endif -%}
-                  {%- if block.settings.original_price != blank -%}
-                    <span class="dynamo-kits__product-price-original">{{ block.settings.original_price }}</span>
-                  {%- endif -%}
-                </div>
-                {%- if block.settings.button_text != blank -%}
-                  <a href="{{ block.settings.button_url }}" class="dynamo-kits__product-btn" {% if block.settings.button_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                    {{ block.settings.button_text }}
-                  </a>
-                {%- endif -%}
-              </div>
+    <div class="kits-grid">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'kit' -%}
+          <div class="kit" {{ block.shopify_attributes }}>
+            <div class="kit-img">
+              {%- if block.settings.badge != blank -%}
+                <div class="kit-bdg">{{ block.settings.badge }}</div>
+              {%- endif -%}
+              {%- if block.settings.image != blank -%}
+                <img src="{{ block.settings.image | image_url: width: 600 }}" alt="{{ block.settings.title }}" loading="lazy" />
+              {%- endif -%}
             </div>
-          {%- endif -%}
-        {%- endfor -%}
-      </div>
-
-      <div class="dynamo-kits__benefits">
-        {%- if section.settings.benefits_heading != blank -%}
-          <h3 class="dynamo-kits__benefits-title">{{ section.settings.benefits_heading }}</h3>
+            <div class="kit-body">
+              <div class="kit-name">{{ block.settings.title }}</div>
+              <div class="kit-desc">{{ block.settings.description }}</div>
+              <div class="kit-pr">
+                <span class="kit-new">{{ block.settings.price }}</span>
+                {%- if block.settings.original_price != blank -%}
+                  <span class="kit-old">{{ block.settings.original_price }}</span>
+                {%- endif -%}
+              </div>
+              {%- if block.settings.button_text != blank -%}
+                <a href="{{ block.settings.button_url }}" {% if block.settings.button_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %} class="dynamo-btn dynamo-btn-pill dynamo-btn-sm dynamo-btn-full">{{ block.settings.button_text }}</a>
+              {%- endif -%}
+            </div>
+          </div>
         {%- endif -%}
-        <div class="dynamo-kits__benefits-grid">
-          {%- if section.settings.benefit_1 != blank -%}
-            <div class="dynamo-kits__benefit">
-              <div class="dynamo-kits__benefit-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 6 9 17l-5-5"></path>
-                </svg>
-              </div>
-              <span class="dynamo-kits__benefit-text">{{ section.settings.benefit_1 }}</span>
-            </div>
-          {%- endif -%}
-          {%- if section.settings.benefit_2 != blank -%}
-            <div class="dynamo-kits__benefit">
-              <div class="dynamo-kits__benefit-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 6 9 17l-5-5"></path>
-                </svg>
-              </div>
-              <span class="dynamo-kits__benefit-text">{{ section.settings.benefit_2 }}</span>
-            </div>
-          {%- endif -%}
-          {%- if section.settings.benefit_3 != blank -%}
-            <div class="dynamo-kits__benefit">
-              <div class="dynamo-kits__benefit-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 6 9 17l-5-5"></path>
-                </svg>
-              </div>
-              <span class="dynamo-kits__benefit-text">{{ section.settings.benefit_3 }}</span>
-            </div>
-          {%- endif -%}
-          {%- if section.settings.benefit_4 != blank -%}
-            <div class="dynamo-kits__benefit">
-              <div class="dynamo-kits__benefit-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 6 9 17l-5-5"></path>
-                </svg>
-              </div>
-              <span class="dynamo-kits__benefit-text">{{ section.settings.benefit_4 }}</span>
-            </div>
-          {%- endif -%}
-        </div>
-      </div>
-
-      {%- if section.settings.cta_text != blank -%}
-        <div class="dynamo-kits__cta">
-          <a href="{{ section.settings.cta_url }}" class="dynamo-kits__cta-btn" {% if section.settings.cta_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
-            {{ section.settings.cta_text }}
-          </a>
-        </div>
-      {%- endif -%}
+      {%- endfor -%}
     </div>
+
+    <div class="kits-why">
+      {%- if section.settings.benefits_heading != blank -%}
+        <h3>{{ section.settings.benefits_heading }}</h3>
+      {%- endif -%}
+      <div class="kw-grid">
+        {%- if section.settings.benefit_1 != blank -%}
+          <div class="kw-item"><div class="kw-check">✓</div><span class="kw-text">{{ section.settings.benefit_1 }}</span></div>
+        {%- endif -%}
+        {%- if section.settings.benefit_2 != blank -%}
+          <div class="kw-item"><div class="kw-check">✓</div><span class="kw-text">{{ section.settings.benefit_2 }}</span></div>
+        {%- endif -%}
+        {%- if section.settings.benefit_3 != blank -%}
+          <div class="kw-item"><div class="kw-check">✓</div><span class="kw-text">{{ section.settings.benefit_3 }}</span></div>
+        {%- endif -%}
+        {%- if section.settings.benefit_4 != blank -%}
+          <div class="kw-item"><div class="kw-check">✓</div><span class="kw-text">{{ section.settings.benefit_4 }}</span></div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if section.settings.cta_text != blank -%}
+      <div class="kits-cta" style="text-align: center;">
+        <a href="{{ section.settings.cta_url }}" {% if section.settings.cta_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %} class="dynamo-btn dynamo-btn-pill">{{ section.settings.cta_text }}</a>
+      </div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -477,132 +265,56 @@
   "tag": "section",
   "class": "dynamo-kits-section",
   "settings": [
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Complete Valentine's Wellness Kits - 25% OFF"
-    },
-    {
-      "type": "text",
-      "id": "subtitle",
-      "label": "Subtitle",
-      "default": "Everything you need in one convenient package for better performance and confidence."
-    },
-    {
-      "type": "header",
-      "content": "Benefits Box"
-    },
-    {
-      "type": "text",
-      "id": "benefits_heading",
-      "label": "Benefits Heading",
-      "default": "Why Buy Kits?"
-    },
-    {
-      "type": "text",
-      "id": "benefit_1",
-      "label": "Benefit 1",
-      "default": "Save up to 57% vs buying separately"
-    },
-    {
-      "type": "text",
-      "id": "benefit_2",
-      "label": "Benefit 2",
-      "default": "Everything curated and ready to go"
-    },
-    {
-      "type": "text",
-      "id": "benefit_3",
-      "label": "Benefit 3",
-      "default": "Discreet single-box delivery"
-    },
-    {
-      "type": "text",
-      "id": "benefit_4",
-      "label": "Benefit 4",
-      "default": "25% OFF Valentine's Sale"
-    },
-    {
-      "type": "header",
-      "content": "Call to Action"
-    },
-    {
-      "type": "text",
-      "id": "cta_text",
-      "label": "Button Text",
-      "default": "Shop All Kits - Save 25%"
-    },
-    {
-      "type": "url",
-      "id": "cta_url",
-      "label": "Button URL"
-    },
-    {
-      "type": "checkbox",
-      "id": "cta_new_tab",
-      "label": "Open in new tab",
-      "default": true
-    }
+    { "type": "header", "content": "Section Colors" },
+    { "type": "color", "id": "section_bg_color", "label": "Section Background Color", "default": "#ffffff" },
+    { "type": "header", "content": "Title" },
+    { "type": "text", "id": "heading", "label": "Section Heading", "default": "Complete Valentine's Wellness Kits - 25% OFF" },
+    { "type": "color", "id": "title_color", "label": "Title Color", "default": "#125b68" },
+    { "type": "select", "id": "title_size", "label": "Title Size", "options": [{ "value": "clamp(1.25rem, 3vw, 2rem)", "label": "Small" }, { "value": "clamp(1.5rem, 4vw, 3rem)", "label": "Medium" }, { "value": "clamp(1.75rem, 5vw, 3.5rem)", "label": "Large" }], "default": "clamp(1.5rem, 4vw, 3rem)" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Everything you need in one convenient package for better performance and confidence." },
+    { "type": "color", "id": "subtitle_color", "label": "Subtitle Color", "default": "#484f56" },
+    { "type": "select", "id": "subtitle_size", "label": "Subtitle Size", "options": [{ "value": "0.85rem", "label": "Small" }, { "value": "0.95rem", "label": "Medium" }, { "value": "1.05rem", "label": "Large" }], "default": "0.95rem" },
+    { "type": "header", "content": "Kit Card Defaults" },
+    { "type": "color", "id": "kit_card_bg", "label": "Kit Card Background", "default": "#ffffff" },
+    { "type": "color", "id": "kit_name_color", "label": "Kit Name Color", "default": "#125b68" },
+    { "type": "select", "id": "kit_name_size", "label": "Kit Name Size", "options": [{ "value": "0.85rem", "label": "Small" }, { "value": "1rem", "label": "Medium" }, { "value": "1.15rem", "label": "Large" }], "default": "1rem" },
+    { "type": "color", "id": "kit_desc_color", "label": "Kit Description Color", "default": "#484f56" },
+    { "type": "select", "id": "kit_desc_size", "label": "Kit Description Size", "options": [{ "value": "0.7rem", "label": "Small" }, { "value": "0.8rem", "label": "Medium" }, { "value": "0.9rem", "label": "Large" }], "default": "0.8rem" },
+    { "type": "color", "id": "kit_price_color", "label": "Kit Price Color", "default": "#ea5235" },
+    { "type": "color", "id": "kit_btn_bg", "label": "Kit Button Background", "default": "#ea5235" },
+    { "type": "color", "id": "kit_btn_color", "label": "Kit Button Text Color", "default": "#ffffff" },
+    { "type": "header", "content": "Benefits Box" },
+    { "type": "color", "id": "benefits_bg_color", "label": "Benefits Box Background", "default": "#125b68" },
+    { "type": "text", "id": "benefits_heading", "label": "Benefits Heading", "default": "Why Buy Kits?" },
+    { "type": "color", "id": "benefits_title_color", "label": "Benefits Title Color", "default": "#ffffff" },
+    { "type": "select", "id": "benefits_title_size", "label": "Benefits Title Size", "options": [{ "value": "1rem", "label": "Small" }, { "value": "1.15rem", "label": "Medium" }, { "value": "1.3rem", "label": "Large" }], "default": "1.15rem" },
+    { "type": "color", "id": "benefits_text_color", "label": "Benefits Text Color", "default": "#ffffff" },
+    { "type": "select", "id": "benefits_text_size", "label": "Benefits Text Size", "options": [{ "value": "0.75rem", "label": "Small" }, { "value": "0.85rem", "label": "Medium" }, { "value": "0.95rem", "label": "Large" }], "default": "0.85rem" },
+    { "type": "text", "id": "benefit_1", "label": "Benefit 1", "default": "Save up to 57% vs buying separately" },
+    { "type": "text", "id": "benefit_2", "label": "Benefit 2", "default": "Everything curated and ready to go" },
+    { "type": "text", "id": "benefit_3", "label": "Benefit 3", "default": "Discreet single-box delivery" },
+    { "type": "text", "id": "benefit_4", "label": "Benefit 4", "default": "25% OFF Valentine's Sale" },
+    { "type": "header", "content": "Call to Action" },
+    { "type": "text", "id": "cta_text", "label": "Button Text", "default": "Shop All Kits - Save 25%" },
+    { "type": "url", "id": "cta_url", "label": "Button URL" },
+    { "type": "checkbox", "id": "cta_new_tab", "label": "Open in new tab", "default": true },
+    { "type": "color", "id": "cta_btn_bg", "label": "CTA Button Background", "default": "#ea5235" },
+    { "type": "color", "id": "cta_btn_color", "label": "CTA Button Text Color", "default": "#ffffff" }
   ],
   "blocks": [
     {
       "type": "kit",
       "name": "Kit Product",
       "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Kit Image",
-          "info": "Recommended: 600x600px"
-        },
-        {
-          "type": "text",
-          "id": "badge",
-          "label": "Badge Text (optional)",
-          "info": "e.g., BEST SELLER"
-        },
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Kit Title",
-          "default": "The Essential Kit"
-        },
-        {
-          "type": "text",
-          "id": "description",
-          "label": "Kit Description",
-          "default": "Essential products for spontaneous moments."
-        },
-        {
-          "type": "text",
-          "id": "price",
-          "label": "Sale Price",
-          "default": "$14.99"
-        },
-        {
-          "type": "text",
-          "id": "original_price",
-          "label": "Original Price",
-          "default": "$19.99"
-        },
-        {
-          "type": "text",
-          "id": "button_text",
-          "label": "Button Text",
-          "default": "Shop Now"
-        },
-        {
-          "type": "url",
-          "id": "button_url",
-          "label": "Button URL"
-        },
-        {
-          "type": "checkbox",
-          "id": "button_new_tab",
-          "label": "Open in new tab",
-          "default": true
-        }
+        { "type": "image_picker", "id": "image", "label": "Kit Image", "info": "Recommended: 600x600px" },
+        { "type": "text", "id": "badge", "label": "Badge Text (optional)", "info": "e.g., BEST SELLER" },
+        { "type": "text", "id": "title", "label": "Kit Title", "default": "The Essential Kit" },
+        { "type": "text", "id": "description", "label": "Kit Description", "default": "Essential products for spontaneous moments." },
+        { "type": "text", "id": "price", "label": "Sale Price", "default": "$14.99" },
+        { "type": "text", "id": "original_price", "label": "Original Price", "default": "$19.99" },
+        { "type": "text", "id": "button_text", "label": "Button Text", "default": "Shop Now" },
+        { "type": "url", "id": "button_url", "label": "Button URL" },
+        { "type": "checkbox", "id": "button_new_tab", "label": "Open in new tab", "default": true }
       ]
     }
   ],
@@ -611,47 +323,10 @@
       "name": "Dynamo Wellness Kits",
       "category": "Products",
       "blocks": [
-        {
-          "type": "kit",
-          "settings": {
-            "title": "The Essential Kit",
-            "description": "Essential products for spontaneous moments.",
-            "price": "$14.99",
-            "original_price": "$19.99",
-            "button_text": "Shop Now"
-          }
-        },
-        {
-          "type": "kit",
-          "settings": {
-            "title": "The Wellness Kit",
-            "description": "Complete wellness essentials for self-care.",
-            "price": "$29.99",
-            "original_price": "$39.99",
-            "button_text": "Shop Now"
-          }
-        },
-        {
-          "type": "kit",
-          "settings": {
-            "badge": "BEST SELLER",
-            "title": "The Stamina Kit",
-            "description": "Stamina support products for extended performance.",
-            "price": "$18.74",
-            "original_price": "$24.99",
-            "button_text": "Shop Now"
-          }
-        },
-        {
-          "type": "kit",
-          "settings": {
-            "title": "The Complete Kit",
-            "description": "Complete performance essentials package.",
-            "price": "$26.24",
-            "original_price": "$34.99",
-            "button_text": "Shop Now"
-          }
-        }
+        { "type": "kit", "settings": { "title": "The Essential Kit", "description": "Essential products for spontaneous moments.", "price": "$14.99", "original_price": "$19.99", "button_text": "Shop Now" } },
+        { "type": "kit", "settings": { "title": "The Wellness Kit", "description": "Complete wellness essentials for self-care.", "price": "$29.99", "original_price": "$39.99", "button_text": "Shop Now" } },
+        { "type": "kit", "settings": { "badge": "BEST SELLER", "title": "The Stamina Kit", "description": "Stamina support products for extended performance.", "price": "$18.74", "original_price": "$24.99", "button_text": "Shop Now" } },
+        { "type": "kit", "settings": { "title": "The Complete Kit", "description": "Complete performance essentials package.", "price": "$26.24", "original_price": "$34.99", "button_text": "Shop Now" } }
       ]
     }
   ]

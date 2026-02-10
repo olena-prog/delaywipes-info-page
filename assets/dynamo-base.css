@@ -6,40 +6,40 @@
    ============================================ */
 :root {
   /* Primary Colors */
-  --dynamo-primary: #1a1a2e;
+  --dynamo-primary: #125b68;
   --dynamo-primary-foreground: #ffffff;
-  --dynamo-secondary: #ff6b6b;
+  --dynamo-secondary: #ea5235;
   --dynamo-secondary-foreground: #ffffff;
-  --dynamo-accent: #4ecdc4;
-  --dynamo-accent-foreground: #1a1a2e;
+  --dynamo-accent: #78ff8e;
+  --dynamo-accent-foreground: #484f56;
 
   /* Valentine's Theme Colors */
-  --dynamo-valentine-red: #dc2626;
-  --dynamo-valentine-pink: #f472b6;
+  --dynamo-valentine-pink: #e64d8a;
+  --dynamo-yellow: hsl(45, 100%, 51%);
 
   /* Background Colors */
-  --dynamo-background: #fafafa;
-  --dynamo-foreground: #1a1a2e;
-  --dynamo-muted: #f4f4f5;
-  --dynamo-muted-foreground: #71717a;
+  --dynamo-background: #ffffff;
+  --dynamo-foreground: #484f56;
+  --dynamo-muted: #889aba;
+  --dynamo-muted-foreground: #484f56;
 
   /* Card Colors */
   --dynamo-card: #ffffff;
-  --dynamo-card-foreground: #1a1a2e;
-  --dynamo-border: #e4e4e7;
+  --dynamo-card-foreground: #484f56;
+  --dynamo-border: #c8cee0;
 
   /* Typography */
-  --dynamo-font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --dynamo-font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --dynamo-font-size-xs: 0.75rem;
-  --dynamo-font-size-sm: 0.875rem;
-  --dynamo-font-size-base: 1rem;
-  --dynamo-font-size-lg: 1.125rem;
-  --dynamo-font-size-xl: 1.25rem;
+  --dynamo-font-size-sm: 0.85rem;
+  --dynamo-font-size-base: 0.95rem;
+  --dynamo-font-size-lg: 1rem;
+  --dynamo-font-size-xl: 1.15rem;
   --dynamo-font-size-2xl: 1.5rem;
   --dynamo-font-size-3xl: 1.875rem;
   --dynamo-font-size-4xl: 2.25rem;
   --dynamo-font-size-5xl: 3rem;
-  --dynamo-font-size-6xl: 3.75rem;
+  --dynamo-font-size-6xl: 3.5rem;
 
   /* Spacing */
   --dynamo-spacing-1: 0.25rem;
@@ -53,7 +53,7 @@
   --dynamo-spacing-16: 4rem;
 
   /* Border Radius */
-  --dynamo-radius-sm: 0.375rem;
+  --dynamo-radius-sm: 0.25rem;
   --dynamo-radius-md: 0.5rem;
   --dynamo-radius-lg: 0.75rem;
   --dynamo-radius-xl: 1rem;
@@ -63,9 +63,9 @@
 
   /* Shadows */
   --dynamo-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --dynamo-shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.12);
-  --dynamo-shadow-bold: 0 8px 32px rgba(0, 0, 0, 0.16);
-  --dynamo-shadow-coral: 0 8px 32px rgba(255, 107, 107, 0.3);
+  --dynamo-shadow-medium: 0 10px 30px -10px rgba(18, 91, 104, 0.15);
+  --dynamo-shadow-bold: 0 25px 50px -12px rgba(18, 91, 104, 0.35);
+  --dynamo-shadow-coral: 0 10px 40px -5px rgba(234, 82, 53, 0.4), 0 0 20px rgba(234, 82, 53, 0.2);
 
   /* Transitions */
   --dynamo-transition-fast: 150ms ease;
@@ -88,83 +88,51 @@
 .dynamo-section *::before,
 .dynamo-section *::after {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.dynamo-section img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dynamo-section a {
+  text-decoration: none;
+  color: inherit;
 }
 
 /* Container */
 .dynamo-container {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
   padding-left: var(--dynamo-spacing-4);
   padding-right: var(--dynamo-spacing-4);
 }
 
-@media (min-width: 768px) {
-  .dynamo-container {
-    padding-left: var(--dynamo-spacing-6);
-    padding-right: var(--dynamo-spacing-6);
-  }
-}
-
 /* ============================================
    TYPOGRAPHY
    ============================================ */
-.dynamo-heading-1 {
-  font-size: var(--dynamo-font-size-3xl);
+.dynamo-section-title {
+  font-size: clamp(1.5rem, 4vw, 3rem);
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  color: var(--dynamo-primary);
+  text-align: center;
+  line-height: 1.15;
+  margin-bottom: 1rem;
 }
 
-.dynamo-heading-2 {
-  font-size: var(--dynamo-font-size-2xl);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-.dynamo-heading-3 {
-  font-size: var(--dynamo-font-size-xl);
-  font-weight: 700;
-  text-transform: uppercase;
-  line-height: 1.3;
-}
-
-.dynamo-text-body {
-  font-size: var(--dynamo-font-size-sm);
+.dynamo-section-body {
+  max-width: 700px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: var(--dynamo-font-size-base);
+  color: rgba(72, 79, 86, 0.8);
   line-height: 1.7;
-  color: var(--dynamo-muted-foreground);
-}
-
-@media (min-width: 768px) {
-  .dynamo-heading-1 {
-    font-size: var(--dynamo-font-size-5xl);
-  }
-
-  .dynamo-heading-2 {
-    font-size: var(--dynamo-font-size-4xl);
-  }
-
-  .dynamo-heading-3 {
-    font-size: var(--dynamo-font-size-2xl);
-  }
-
-  .dynamo-text-body {
-    font-size: var(--dynamo-font-size-lg);
-  }
-}
-
-@media (min-width: 1024px) {
-  .dynamo-heading-1 {
-    font-size: var(--dynamo-font-size-6xl);
-  }
-
-  .dynamo-heading-2 {
-    font-size: var(--dynamo-font-size-5xl);
-  }
 }
 
 /* ============================================
@@ -174,53 +142,42 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--dynamo-spacing-2);
-  padding: var(--dynamo-spacing-4) var(--dynamo-spacing-8);
+  gap: 0.5rem;
   font-family: var(--dynamo-font-family);
-  font-size: var(--dynamo-font-size-base);
   font-weight: 700;
   text-transform: uppercase;
   text-decoration: none;
   border: none;
-  border-radius: var(--dynamo-radius-full);
   cursor: pointer;
-  transition: all var(--dynamo-transition-base);
-  white-space: nowrap;
+  transition: all 0.3s;
+  letter-spacing: 0.02em;
 }
 
 .dynamo-btn:hover {
   transform: scale(1.05);
 }
 
-.dynamo-btn:focus-visible {
-  outline: 2px solid var(--dynamo-secondary);
-  outline-offset: 2px;
-}
-
-.dynamo-btn-primary {
-  background-color: var(--dynamo-secondary);
-  color: var(--dynamo-secondary-foreground);
+.dynamo-btn-pill {
+  background: var(--dynamo-secondary);
+  color: #fff;
+  border-radius: 9999px;
+  padding: 1rem 2.5rem;
+  font-size: 1rem;
   box-shadow: var(--dynamo-shadow-coral);
 }
 
-.dynamo-btn-primary:hover {
-  background-color: rgba(255, 107, 107, 0.9);
+.dynamo-btn-amazon {
+  background: var(--dynamo-yellow);
+  color: #000;
+  border-radius: 9999px;
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  border: 2px solid var(--dynamo-yellow);
 }
 
-.dynamo-btn-secondary {
-  background-color: hsl(45, 100%, 51%);
-  color: #000000;
-  border: 2px solid hsl(45, 100%, 51%);
-}
-
-.dynamo-btn-secondary:hover {
-  background-color: hsl(45, 100%, 45%);
-}
-
-.dynamo-btn-lg {
-  padding: var(--dynamo-spacing-4) var(--dynamo-spacing-10);
-  font-size: var(--dynamo-font-size-lg);
-  height: 56px;
+.dynamo-btn-sm {
+  padding: 0.5rem 1.25rem;
+  font-size: 0.8rem;
 }
 
 .dynamo-btn-full {
@@ -228,92 +185,10 @@
 }
 
 /* ============================================
-   CARDS
-   ============================================ */
-.dynamo-card {
-  background-color: var(--dynamo-card);
-  border-radius: var(--dynamo-radius-2xl);
-  border: 1px solid var(--dynamo-border);
-  overflow: hidden;
-  transition: all var(--dynamo-transition-base);
-}
-
-.dynamo-card:hover {
-  box-shadow: var(--dynamo-shadow-medium);
-}
-
-/* ============================================
-   IMAGES
-   ============================================ */
-.dynamo-image {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
-}
-
-.dynamo-image-container {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--dynamo-radius-3xl);
-}
-
-.dynamo-image-container img {
-  transition: transform var(--dynamo-transition-smooth);
-}
-
-.dynamo-image-container:hover img {
-  transform: scale(1.05);
-}
-
-/* ============================================
-   BADGES
-   ============================================ */
-.dynamo-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--dynamo-spacing-1) var(--dynamo-spacing-3);
-  font-size: var(--dynamo-font-size-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  border-radius: var(--dynamo-radius-full);
-}
-
-.dynamo-badge-primary {
-  background-color: var(--dynamo-secondary);
-  color: var(--dynamo-secondary-foreground);
-}
-
-.dynamo-badge-accent {
-  background-color: var(--dynamo-accent);
-  color: var(--dynamo-accent-foreground);
-}
-
-/* ============================================
    UTILITIES
    ============================================ */
 .dynamo-text-center {
   text-align: center;
-}
-
-.dynamo-text-primary {
-  color: var(--dynamo-primary);
-}
-
-.dynamo-text-secondary {
-  color: var(--dynamo-secondary);
-}
-
-.dynamo-text-muted {
-  color: var(--dynamo-muted-foreground);
-}
-
-.dynamo-bg-primary {
-  background-color: var(--dynamo-primary);
-}
-
-.dynamo-bg-gradient {
-  background: linear-gradient(to bottom, var(--dynamo-background), var(--dynamo-muted));
 }
 
 .dynamo-sr-only {
@@ -328,38 +203,28 @@
   border: 0;
 }
 
+/* Prevent horizontal scroll */
+.dynamo-section {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
 /* ============================================
    ANIMATIONS
    ============================================ */
 @keyframes dynamo-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes dynamo-fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes dynamo-scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .dynamo-animate-fade-in {
@@ -372,125 +237,4 @@
 
 .dynamo-animate-scale-in {
   animation: dynamo-scale-in 0.6s ease forwards;
-}
-
-/* ============================================
-   MOBILE-FIRST RESPONSIVE UTILITIES
-   ============================================ */
-.dynamo-hidden {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .dynamo-md-block {
-    display: block !important;
-  }
-
-  .dynamo-md-flex {
-    display: flex !important;
-  }
-
-  .dynamo-md-hidden {
-    display: none !important;
-  }
-}
-
-/* Prevent horizontal scroll */
-.dynamo-section {
-  overflow-x: hidden;
-  max-width: 100vw;
-}
-
-/* ============================================
-   ICON STYLES
-   ============================================ */
-.dynamo-icon {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-}
-
-.dynamo-icon-sm {
-  width: 16px;
-  height: 16px;
-}
-
-.dynamo-icon-lg {
-  width: 32px;
-  height: 32px;
-}
-
-/* ============================================
-   GRID SYSTEM
-   ============================================ */
-.dynamo-grid {
-  display: grid;
-  gap: var(--dynamo-spacing-4);
-}
-
-.dynamo-grid-cols-1 {
-  grid-template-columns: repeat(1, 1fr);
-}
-
-.dynamo-grid-cols-2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-@media (min-width: 768px) {
-  .dynamo-md-grid-cols-2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .dynamo-md-grid-cols-3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .dynamo-lg-grid-cols-3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .dynamo-lg-grid-cols-4 {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-/* ============================================
-   FLEX UTILITIES
-   ============================================ */
-.dynamo-flex {
-  display: flex;
-}
-
-.dynamo-flex-col {
-  flex-direction: column;
-}
-
-.dynamo-items-center {
-  align-items: center;
-}
-
-.dynamo-justify-center {
-  justify-content: center;
-}
-
-.dynamo-gap-2 {
-  gap: var(--dynamo-spacing-2);
-}
-
-.dynamo-gap-3 {
-  gap: var(--dynamo-spacing-3);
-}
-
-.dynamo-gap-4 {
-  gap: var(--dynamo-spacing-4);
-}
-
-.dynamo-gap-6 {
-  gap: var(--dynamo-spacing-6);
-}
-
-.dynamo-gap-8 {
-  gap: var(--dynamo-spacing-8);
 }

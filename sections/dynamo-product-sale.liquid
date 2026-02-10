@@ -1,1177 +1,408 @@
 {% comment %}
-  Dynamo Product Sale Section
-  - Valentine's Sale banner with countdown styling
-  - Product carousel with 3 uploadable product images
-  - Benefits/features grid
-  - Pricing options with radio-style selection
-  - CTA buttons
+  Dynamo Product Sale / Pricing Section
+  - Pricing header with sale info
+  - Feature grid card
+  - Tier selection cards (blocks)
+  - Dual CTA buttons
+  - Customizable colors and text sizes throughout
 {% endcomment %}
 
 {{ 'dynamo-base.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign section_bg = section.settings.section_bg_color | default: '#125b68'
+  assign heading_color = section.settings.heading_color | default: '#ffffff'
+  assign heading_size = section.settings.heading_size | default: 'clamp(1.5rem, 4vw, 2.5rem)'
+  assign card_bg = section.settings.card_bg_color | default: '#ffffff'
+  assign card_text_color = section.settings.card_text_color | default: '#484f56'
+  assign feat_title_color = section.settings.feat_title_color | default: '#125b68'
+  assign feat_title_size = section.settings.feat_title_size | default: '1.1rem'
+  assign feat_text_size = section.settings.feat_text_size | default: '0.85rem'
+  assign tier_card_bg = section.settings.tier_card_bg | default: '#125b68'
+  assign badge_value_color = section.settings.badge_value_color | default: '#ea5235'
+  assign primary_btn_bg = section.settings.primary_btn_bg | default: '#ea5235'
+  assign primary_btn_color = section.settings.primary_btn_color | default: '#ffffff'
+  assign secondary_btn_bg = section.settings.secondary_btn_bg | default: '#ffc107'
+  assign secondary_btn_color = section.settings.secondary_btn_color | default: '#000000'
+-%}
+
 <style>
-  .dynamo-sale {
-    padding: 2rem 0;
-    background-color: var(--dynamo-primary);
-    position: relative;
-    overflow: hidden;
+  #dynamo-pricing-{{ section.id }} {
+    background: {{ section_bg }};
+    color: #fff;
+    padding: 2rem 1rem;
   }
 
-  /* Decorative Elements */
-  .dynamo-sale__decor {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-    opacity: 0.1;
-    pointer-events: none;
-  }
-
-  .dynamo-sale__decor--1 {
-    top: 0;
-    left: 25%;
-    width: 16rem;
-    height: 16rem;
-    background-color: var(--dynamo-secondary);
-  }
-
-  .dynamo-sale__decor--2 {
-    bottom: 0;
-    right: 25%;
-    width: 24rem;
-    height: 24rem;
-    background-color: var(--dynamo-accent);
-  }
-
-  .dynamo-sale__content {
-    max-width: 80rem;
-    margin: 0 auto;
-    position: relative;
-    z-index: 10;
-  }
-
-  /* Header */
-  .dynamo-sale__header {
+  #dynamo-pricing-{{ section.id }} .pricing-header {
     text-align: center;
     margin-bottom: 2rem;
   }
 
-  .dynamo-sale__title {
-    font-size: var(--dynamo-font-size-2xl);
+  #dynamo-pricing-{{ section.id }} .pricing-header h2 {
+    color: {{ heading_color }};
+    font-size: {{ heading_size }};
     font-weight: 900;
-    color: white;
     text-transform: uppercase;
-    letter-spacing: -0.025em;
-    margin-bottom: 0.5rem;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
   }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__title {
-      font-size: var(--dynamo-font-size-4xl);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamo-sale__title {
-      font-size: var(--dynamo-font-size-6xl);
-    }
-  }
-
-  .dynamo-sale__discount-box {
+  #dynamo-pricing-{{ section.id }} .pricing-badge {
     display: inline-block;
-    background: rgba(250, 250, 250, 0.95);
-    backdrop-filter: blur(8px);
-    border-radius: var(--dynamo-radius-2xl);
+    background: rgba(255,255,255,0.95);
+    border-radius: 1rem;
     padding: 0.75rem 1.5rem;
+    margin-top: 1rem;
     box-shadow: var(--dynamo-shadow-bold);
-    border: 2px solid rgba(255, 107, 107, 0.3);
   }
 
-  .dynamo-sale__discount-label {
-    font-size: var(--dynamo-font-size-xs);
+  #dynamo-pricing-{{ section.id }} .pricing-badge .lbl {
+    font-size: 0.7rem;
+    text-transform: uppercase;
     color: var(--dynamo-muted-foreground);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.125rem;
+    letter-spacing: 0.08em;
   }
 
-  .dynamo-sale__discount-text {
-    font-size: var(--dynamo-font-size-base);
+  #dynamo-pricing-{{ section.id }} .pricing-badge .val {
+    font-size: 1.1rem;
     font-weight: 900;
-    color: var(--dynamo-secondary);
-    letter-spacing: 0.05em;
+    color: {{ badge_value_color }};
   }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__discount-text {
-      font-size: var(--dynamo-font-size-xl);
-    }
-  }
-
-  /* Main Card */
-  .dynamo-sale__card {
-    background: rgba(250, 250, 250, 0.95);
-    backdrop-filter: blur(8px);
-    border-radius: var(--dynamo-radius-3xl);
-    padding: 1rem;
-    box-shadow: var(--dynamo-shadow-bold);
-    border: 2px solid rgba(255, 255, 255, 0.5);
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__card {
-      padding: 1.5rem;
-    }
-  }
-
-  /* Benefits Section */
-  .dynamo-sale__benefits {
-    text-align: center;
+  #dynamo-pricing-{{ section.id }} .pricing-card {
+    background: {{ card_bg }};
+    border-radius: 1.5rem;
+    padding: 1.5rem;
     margin-bottom: 1.5rem;
+    box-shadow: var(--dynamo-shadow-bold);
   }
 
-  .dynamo-sale__benefits-title {
-    font-size: var(--dynamo-font-size-lg);
+  #dynamo-pricing-{{ section.id }} .feat-title {
+    font-size: {{ feat_title_size }};
     font-weight: 700;
-    color: var(--dynamo-primary);
     text-transform: uppercase;
-    margin-bottom: 0.75rem;
+    color: {{ feat_title_color }};
+    text-align: center;
+    margin-bottom: 1rem;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__benefits-title {
-      font-size: var(--dynamo-font-size-2xl);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamo-sale__benefits-title {
-      font-size: var(--dynamo-font-size-3xl);
-    }
-  }
-
-  .dynamo-sale__benefits-grid {
+  #dynamo-pricing-{{ section.id }} .feat-grid {
     display: grid;
-    grid-template-columns: repeat(1, 1fr);
+    grid-template-columns: 1fr;
     gap: 0.5rem;
-    max-width: 48rem;
+    max-width: 700px;
     margin: 0 auto;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__benefits-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  .dynamo-sale__benefit {
-    position: relative;
+  #dynamo-pricing-{{ section.id }} .feat-item {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    background: rgba(255,255,255,0.6);
+    border-radius: 0.75rem;
     padding: 0.75rem 1rem;
-    background: rgba(250, 250, 250, 0.6);
-    backdrop-filter: blur(4px);
-    border-radius: var(--dynamo-radius-xl);
-    border: 1px solid rgba(26, 26, 46, 0.1);
-    box-shadow: var(--dynamo-shadow-soft);
-    transition: all var(--dynamo-transition-base);
+    border: 1px solid rgba(18,91,104,0.1);
   }
 
-  .dynamo-sale__benefit:hover {
-    box-shadow: var(--dynamo-shadow-medium);
-    border-color: rgba(26, 26, 46, 0.3);
-  }
-
-  .dynamo-sale__benefit-icon {
+  #dynamo-pricing-{{ section.id }} .feat-icon {
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    background: linear-gradient(to bottom right, var(--dynamo-primary), var(--dynamo-secondary));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: var(--dynamo-shadow-medium);
     flex-shrink: 0;
-    transition: transform var(--dynamo-transition-base);
-  }
-
-  .dynamo-sale__benefit:hover .dynamo-sale__benefit-icon {
-    transform: scale(1.1);
-  }
-
-  .dynamo-sale__benefit-icon svg {
-    width: 1rem;
-    height: 1rem;
-    color: white;
-  }
-
-  .dynamo-sale__benefit-text {
-    font-size: var(--dynamo-font-size-sm);
-    font-weight: 500;
-    color: var(--dynamo-foreground);
-    text-align: left;
-    line-height: 1.4;
-  }
-
-  /* Product Carousel */
-  .dynamo-sale__carousel {
-    margin: 1rem 0 1.5rem;
-  }
-
-  .dynamo-sale__carousel-inner {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    padding: 0.5rem;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  .dynamo-sale__carousel-inner::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__carousel-inner {
-      justify-content: center;
-      overflow-x: visible;
-    }
-  }
-
-  .dynamo-sale__product {
-    flex: 0 0 80%;
-    scroll-snap-align: center;
-    padding: 0.75rem;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__product {
-      flex: 0 0 30%;
-      max-width: 280px;
-    }
-  }
-
-  .dynamo-sale__product-card {
-    position: relative;
-    border-radius: var(--dynamo-radius-3xl);
-    overflow: hidden;
-    box-shadow: var(--dynamo-shadow-bold);
-    border: 2px solid rgba(26, 26, 46, 0.2);
-    transition: all var(--dynamo-transition-base);
-  }
-
-  .dynamo-sale__product-card:hover {
-    border-color: rgba(255, 107, 107, 0.4);
-    box-shadow: var(--dynamo-shadow-coral);
-  }
-
-  .dynamo-sale__product-card--featured {
-    border-color: rgba(255, 107, 107, 0.3);
-  }
-
-  .dynamo-sale__product-card--value {
-    border-color: rgba(78, 205, 196, 0.3);
-  }
-
-  .dynamo-sale__product-badge {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    z-index: 20;
-    padding: 0.25rem 0.625rem;
-    font-size: var(--dynamo-font-size-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    border-radius: var(--dynamo-radius-full);
-    box-shadow: var(--dynamo-shadow-medium);
-  }
-
-  .dynamo-sale__product-badge--seller {
-    background-color: var(--dynamo-secondary);
-    color: white;
-  }
-
-  .dynamo-sale__product-badge--value {
-    background-color: var(--dynamo-accent);
-    color: var(--dynamo-accent-foreground);
-  }
-
-  .dynamo-sale__product-image {
-    width: 100%;
-    height: auto;
-    display: block;
-    object-fit: contain;
-    transition: transform var(--dynamo-transition-smooth);
-    background: linear-gradient(to bottom right, var(--dynamo-background), rgba(26, 26, 46, 0.05), rgba(78, 205, 196, 0.1));
-  }
-
-  .dynamo-sale__product-card:hover .dynamo-sale__product-image {
-    transform: scale(1.05);
-  }
-
-  .dynamo-sale__product-placeholder {
-    width: 100%;
-    aspect-ratio: 1;
-    background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+    background: linear-gradient(135deg, var(--dynamo-primary), var(--dynamo-secondary));
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #fff;
+    font-size: 0.8rem;
   }
 
-  .dynamo-sale__product-placeholder-text {
-    color: var(--dynamo-muted-foreground);
-    font-size: var(--dynamo-font-size-xs);
-    text-transform: uppercase;
-    text-align: center;
-    padding: 1rem;
-  }
-
-  .dynamo-sale__product-title {
-    text-align: center;
-    font-size: var(--dynamo-font-size-sm);
-    font-weight: 700;
-    color: var(--dynamo-foreground);
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-    margin-top: 0.75rem;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__product-title {
-      font-size: var(--dynamo-font-size-base);
-    }
-  }
-
-  .dynamo-sale__product-subtitle {
-    text-align: center;
-    font-size: var(--dynamo-font-size-xs);
+  #dynamo-pricing-{{ section.id }} .feat-text {
+    font-size: {{ feat_text_size }};
     font-weight: 500;
-    color: var(--dynamo-muted-foreground);
+    color: {{ card_text_color }};
   }
 
-  .dynamo-sale__product-subtitle--featured {
-    color: var(--dynamo-secondary);
-  }
-
-  .dynamo-sale__product-subtitle--value {
-    color: var(--dynamo-accent);
-  }
-
-  /* Pricing Section */
-  .dynamo-sale__pricing {
-    background: linear-gradient(to bottom right, var(--dynamo-primary), rgba(26, 26, 46, 0.95), rgba(26, 26, 46, 0.9));
-    border-radius: var(--dynamo-radius-3xl);
-    padding: 1rem;
+  #dynamo-pricing-{{ section.id }} .dark-card {
+    background: linear-gradient(135deg, {{ tier_card_bg }}, rgba(18,91,104,0.95));
+    border-radius: 1.5rem;
+    padding: 1.5rem;
     box-shadow: var(--dynamo-shadow-bold);
-    border: 1px solid rgba(26, 26, 46, 0.2);
-    position: relative;
-    overflow: hidden;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__pricing {
-      padding: 2rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamo-sale__pricing {
-      padding: 3rem;
-    }
-  }
-
-  .dynamo-sale__pricing-decor {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(40px);
-    pointer-events: none;
-  }
-
-  .dynamo-sale__pricing-decor--1 {
-    top: 0;
-    right: 0;
-    width: 8rem;
-    height: 8rem;
-    background-color: rgba(255, 107, 107, 0.1);
-  }
-
-  .dynamo-sale__pricing-decor--2 {
-    bottom: 0;
-    left: 0;
-    width: 8rem;
-    height: 8rem;
-    background-color: rgba(78, 205, 196, 0.1);
-  }
-
-  .dynamo-sale__pricing-content {
-    position: relative;
-    z-index: 10;
-  }
-
-  /* Price Options */
-  .dynamo-sale__options {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__options {
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-  }
-
-  .dynamo-sale__option {
-    display: block;
+  #dynamo-pricing-{{ section.id }} .tier {
     width: 100%;
     text-align: left;
-    transition: all var(--dynamo-transition-base);
-    border-radius: var(--dynamo-radius-2xl);
-    padding: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 1rem;
     border: 2px solid transparent;
+    margin-bottom: 0.75rem;
     cursor: pointer;
-    background: rgba(255, 255, 255, 0.1);
+    transition: all 0.3s;
+    background: rgba(255,255,255,0.1);
   }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__option {
-      padding: 1.5rem;
-    }
-  }
+  #dynamo-pricing-{{ section.id }} .tier:hover { background: rgba(255,255,255,0.15); }
 
-  .dynamo-sale__option:hover {
-    background: rgba(255, 255, 255, 0.15);
-  }
-
-  .dynamo-sale__option--selected {
-    background: rgba(250, 250, 250, 0.95);
+  #dynamo-pricing-{{ section.id }} .tier.sel {
+    background: rgba(255,255,255,0.95);
+    border-color: rgba(234,82,53,0.5);
     box-shadow: var(--dynamo-shadow-coral);
     transform: scale(1.02);
-    border-color: rgba(255, 107, 107, 0.5);
   }
 
-  .dynamo-sale__option-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+  #dynamo-pricing-{{ section.id }} .tier-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  #dynamo-pricing-{{ section.id }} .tier-left { display: flex; align-items: center; gap: 0.75rem; }
+
+  #dynamo-pricing-{{ section.id }} .tier-radio {
+    width: 1.25rem; height: 1.25rem; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
   }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__option-inner {
-      gap: 1rem;
-    }
-  }
+  #dynamo-pricing-{{ section.id }} .tier.sel .tier-radio { border-color: var(--dynamo-secondary); background: var(--dynamo-secondary); }
+  #dynamo-pricing-{{ section.id }} .tier-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #fff; display: none; }
+  #dynamo-pricing-{{ section.id }} .tier.sel .tier-dot { display: block; }
+  #dynamo-pricing-{{ section.id }} .tier-name { font-size: 1rem; font-weight: 700; }
+  #dynamo-pricing-{{ section.id }} .tier.sel .tier-name { color: var(--dynamo-primary); }
+  #dynamo-pricing-{{ section.id }} .tier:not(.sel) .tier-name { color: #fff; }
 
-  .dynamo-sale__option-left {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex: 1;
-    min-width: 0;
-  }
+  #dynamo-pricing-{{ section.id }} .tier-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; }
+  #dynamo-pricing-{{ section.id }} .tier-badge.bs { background: var(--dynamo-secondary); color: #fff; }
+  #dynamo-pricing-{{ section.id }} .tier-badge.bv { background: var(--dynamo-accent); color: var(--dynamo-accent-foreground); }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__option-left {
-      gap: 1rem;
-    }
-  }
+  #dynamo-pricing-{{ section.id }} .tier-desc { font-size: 0.75rem; margin-top: 0.25rem; }
+  #dynamo-pricing-{{ section.id }} .tier.sel .tier-desc { color: var(--dynamo-muted-foreground); }
+  #dynamo-pricing-{{ section.id }} .tier:not(.sel) .tier-desc { color: rgba(255,255,255,0.6); }
 
-  .dynamo-sale__option-radio {
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all var(--dynamo-transition-base);
-  }
+  #dynamo-pricing-{{ section.id }} .tier-price { font-size: 1.5rem; font-weight: 700; text-align: right; }
+  #dynamo-pricing-{{ section.id }} .tier.sel .tier-price { color: var(--dynamo-secondary); }
+  #dynamo-pricing-{{ section.id }} .tier:not(.sel) .tier-price { color: #fff; }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__option-radio {
-      width: 1.5rem;
-      height: 1.5rem;
-    }
-  }
+  #dynamo-pricing-{{ section.id }} .tier-old { font-size: 0.8rem; text-decoration: line-through; text-align: right; }
+  #dynamo-pricing-{{ section.id }} .tier.sel .tier-old { color: var(--dynamo-muted-foreground); }
+  #dynamo-pricing-{{ section.id }} .tier:not(.sel) .tier-old { color: rgba(255,255,255,0.5); }
 
-  .dynamo-sale__option--selected .dynamo-sale__option-radio {
-    border-color: var(--dynamo-secondary);
-    background-color: var(--dynamo-secondary);
-  }
+  #dynamo-pricing-{{ section.id }} .tier-save { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; text-align: right; margin-top: 0.15rem; }
 
-  .dynamo-sale__option-radio-dot {
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 50%;
-    background-color: white;
-    display: none;
-  }
+  #dynamo-pricing-{{ section.id }} .pricing-btns { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
 
-  @media (min-width: 768px) {
-    .dynamo-sale__option-radio-dot {
-      width: 0.75rem;
-      height: 0.75rem;
-    }
-  }
+  #dynamo-pricing-{{ section.id }} .pricing-btns .dynamo-btn-pill { background: {{ primary_btn_bg }}; color: {{ primary_btn_color }}; }
+  #dynamo-pricing-{{ section.id }} .pricing-btns .dynamo-btn-amazon { background: {{ secondary_btn_bg }}; color: {{ secondary_btn_color }}; border-color: {{ secondary_btn_bg }}; }
 
-  .dynamo-sale__option--selected .dynamo-sale__option-radio-dot {
-    display: block;
-  }
-
-  .dynamo-sale__option-details {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .dynamo-sale__option-name-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .dynamo-sale__option-name {
-    font-size: var(--dynamo-font-size-base);
-    font-weight: 700;
-    color: white;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__option-name {
-      font-size: var(--dynamo-font-size-xl);
-    }
-  }
-
-  .dynamo-sale__option--selected .dynamo-sale__option-name {
-    color: var(--dynamo-primary);
-  }
-
-  .dynamo-sale__option-badge {
-    padding: 0.125rem 0.5rem;
-    font-size: var(--dynamo-font-size-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    border-radius: var(--dynamo-radius-full);
-  }
-
-  .dynamo-sale__option-badge--seller {
-    background-color: var(--dynamo-secondary);
-    color: white;
-  }
-
-  .dynamo-sale__option-badge--value {
-    background-color: var(--dynamo-accent);
-    color: var(--dynamo-accent-foreground);
-  }
-
-  .dynamo-sale__option-desc {
-    font-size: var(--dynamo-font-size-xs);
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .dynamo-sale__option--selected .dynamo-sale__option-desc {
-    color: var(--dynamo-muted-foreground);
-  }
-
-  .dynamo-sale__option-right {
-    text-align: right;
-    flex-shrink: 0;
-  }
-
-  .dynamo-sale__option-price {
-    font-size: var(--dynamo-font-size-xl);
-    font-weight: 700;
-    color: white;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__option-price {
-      font-size: var(--dynamo-font-size-3xl);
-    }
-  }
-
-  .dynamo-sale__option--selected .dynamo-sale__option-price {
-    color: var(--dynamo-secondary);
-  }
-
-  .dynamo-sale__option-original {
-    font-size: var(--dynamo-font-size-xs);
-    color: rgba(255, 255, 255, 0.5);
-    text-decoration: line-through;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__option-original {
-      font-size: var(--dynamo-font-size-sm);
-    }
-  }
-
-  .dynamo-sale__option--selected .dynamo-sale__option-original {
-    color: var(--dynamo-muted-foreground);
-  }
-
-  .dynamo-sale__option-save {
-    font-size: var(--dynamo-font-size-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.7);
-    margin-top: 0.125rem;
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__option-save {
-      font-size: var(--dynamo-font-size-sm);
-      margin-top: 0.25rem;
-    }
-  }
-
-  .dynamo-sale__option--selected .dynamo-sale__option-save {
-    color: var(--dynamo-accent);
-  }
-
-  /* CTA Buttons */
-  .dynamo-sale__cta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .dynamo-sale__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 1rem 2.5rem;
-    font-family: var(--dynamo-font-family);
-    font-size: var(--dynamo-font-size-base);
-    font-weight: 700;
-    text-transform: uppercase;
-    text-decoration: none;
-    border-radius: var(--dynamo-radius-full);
-    transition: all var(--dynamo-transition-base);
-    box-shadow: var(--dynamo-shadow-bold);
-  }
-
-  @media (min-width: 768px) {
-    .dynamo-sale__btn {
-      font-size: var(--dynamo-font-size-lg);
-    }
-  }
-
-  .dynamo-sale__btn:hover {
-    transform: scale(1.05);
-  }
-
-  .dynamo-sale__btn--primary {
-    background-color: var(--dynamo-secondary);
-    color: white;
-    box-shadow: var(--dynamo-shadow-coral);
-  }
-
-  .dynamo-sale__btn--primary:hover {
-    background-color: rgba(255, 107, 107, 0.9);
-  }
-
-  .dynamo-sale__btn--secondary {
-    background-color: hsl(45, 100%, 51%);
-    color: black;
-    border: 2px solid hsl(45, 100%, 51%);
-  }
-
-  .dynamo-sale__btn--secondary:hover {
-    background-color: hsl(45, 100%, 45%);
+  @media (min-width: 640px) {
+    #dynamo-pricing-{{ section.id }} .feat-grid { grid-template-columns: 1fr 1fr; }
   }
 </style>
 
-<section class="dynamo-section dynamo-sale" data-section-id="{{ section.id }}">
-  <div class="dynamo-sale__decor dynamo-sale__decor--1"></div>
-  <div class="dynamo-sale__decor dynamo-sale__decor--2"></div>
+<section id="dynamo-pricing-{{ section.id }}" class="dynamo-section" data-section-id="{{ section.id }}">
+  <div class="dynamo-container" style="max-width: 900px;">
+    <div class="pricing-header">
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.badge_label != blank -%}
+        <div class="pricing-badge">
+          <div class="lbl">{{ section.settings.badge_label }}</div>
+          <div class="val">{{ section.settings.badge_value }}</div>
+        </div>
+      {%- endif -%}
+    </div>
 
-  <div class="dynamo-container">
-    <div class="dynamo-sale__content">
-      {%- comment -%} Header {%- endcomment -%}
-      <div class="dynamo-sale__header dynamo-animate-fade-in-up">
-        {%- if section.settings.heading != blank -%}
-          <h2 class="dynamo-sale__title">{{ section.settings.heading }}</h2>
-        {%- endif -%}
-
-        {%- if section.settings.discount_text != blank -%}
-          <div class="dynamo-sale__discount-box">
-            <p class="dynamo-sale__discount-label">Discount Applied</p>
-            <p class="dynamo-sale__discount-text">{{ section.settings.discount_text }}</p>
-          </div>
-        {%- endif -%}
+    {%- if section.settings.features_title != blank -%}
+      <div class="pricing-card">
+        <div class="feat-title">{{ section.settings.features_title }}</div>
+        <div class="feat-grid">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'feature' -%}
+              <div class="feat-item" {{ block.shopify_attributes }}>
+                <div class="feat-icon">{{ block.settings.icon }}</div>
+                <span class="feat-text">{{ block.settings.text }}</span>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
       </div>
+    {%- endif -%}
 
-      {%- comment -%} Main Card {%- endcomment -%}
-      <div class="dynamo-sale__card">
-        {%- comment -%} Benefits {%- endcomment -%}
-        <div class="dynamo-sale__benefits">
-          {%- if section.settings.benefits_heading != blank -%}
-            <h3 class="dynamo-sale__benefits-title">{{ section.settings.benefits_heading }}</h3>
-          {%- endif -%}
-
-          <div class="dynamo-sale__benefits-grid dynamo-animate-fade-in" style="animation-delay: 0.2s;">
-            {%- for block in section.blocks -%}
-              {%- if block.type == 'benefit' -%}
-                <div class="dynamo-sale__benefit" {{ block.shopify_attributes }}>
-                  <div class="dynamo-sale__benefit-icon">
-                    {%- case block.settings.icon -%}
-                      {%- when 'shield' -%}
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
-                        </svg>
-                      {%- when 'lock' -%}
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
-                      {%- when 'check' -%}
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M21.801 10A10 10 0 1 1 17 3.335"></path>
-                          <path d="m9 11 3 3L22 4"></path>
-                        </svg>
-                      {%- when 'clock' -%}
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <circle cx="12" cy="12" r="10"></circle>
-                          <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                      {%- else -%}
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M20 6 9 17l-5-5"></path>
-                        </svg>
-                    {%- endcase -%}
+    <div class="dark-card" id="dynamo-tier-card-{{ section.id }}">
+      {%- assign first_tier = true -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'tier' -%}
+          <div class="tier{% if first_tier %} sel{% endif %}" {{ block.shopify_attributes }}>
+            <div class="tier-row">
+              <div class="tier-left">
+                <div class="tier-radio"><div class="tier-dot"></div></div>
+                <div>
+                  <div>
+                    <span class="tier-name">{{ block.settings.name }}</span>
+                    {%- if block.settings.badge != blank -%}
+                      <span class="tier-badge {% if block.settings.badge_style == 'best_seller' %}bs{% else %}bv{% endif %}">{{ block.settings.badge }}</span>
+                    {%- endif -%}
                   </div>
-                  <span class="dynamo-sale__benefit-text">{{ block.settings.text }}</span>
+                  <div class="tier-desc">{{ block.settings.description }}</div>
                 </div>
-              {%- endif -%}
-            {%- endfor -%}
-          </div>
-        </div>
-
-        {%- comment -%} Product Carousel {%- endcomment -%}
-        <div class="dynamo-sale__carousel dynamo-animate-fade-in" style="animation-delay: 0.3s;">
-          <div class="dynamo-sale__carousel-inner">
-            {%- comment -%} Product 1 - Small Pack {%- endcomment -%}
-            <div class="dynamo-sale__product">
-              <div class="dynamo-sale__product-card">
-                {%- if section.settings.product_1_image != blank -%}
-                  <img
-                    src="{{ section.settings.product_1_image | image_url: width: 600 }}"
-                    alt="{{ section.settings.product_1_title }}"
-                    class="dynamo-sale__product-image"
-                    loading="lazy"
-                  >
-                {%- else -%}
-                  <div class="dynamo-sale__product-placeholder">
-                    <span class="dynamo-sale__product-placeholder-text">Upload Product 1 Image</span>
-                  </div>
+              </div>
+              <div>
+                <div class="tier-price">{{ block.settings.sale_price }}</div>
+                {%- if block.settings.original_price != blank -%}
+                  <div class="tier-old">{{ block.settings.original_price }}</div>
+                {%- endif -%}
+                {%- if block.settings.save_text != blank -%}
+                  <div class="tier-save">{{ block.settings.save_text }}</div>
                 {%- endif -%}
               </div>
-              {%- if section.settings.product_1_title != blank -%}
-                <p class="dynamo-sale__product-title">{{ section.settings.product_1_title }}</p>
-              {%- endif -%}
-              {%- if section.settings.product_1_subtitle != blank -%}
-                <p class="dynamo-sale__product-subtitle">{{ section.settings.product_1_subtitle }}</p>
-              {%- endif -%}
-            </div>
-
-            {%- comment -%} Product 2 - Best Seller {%- endcomment -%}
-            <div class="dynamo-sale__product">
-              <div class="dynamo-sale__product-card dynamo-sale__product-card--featured">
-                {%- if section.settings.product_2_badge != blank -%}
-                  <span class="dynamo-sale__product-badge dynamo-sale__product-badge--seller">{{ section.settings.product_2_badge }}</span>
-                {%- endif -%}
-                {%- if section.settings.product_2_image != blank -%}
-                  <img
-                    src="{{ section.settings.product_2_image | image_url: width: 600 }}"
-                    alt="{{ section.settings.product_2_title }}"
-                    class="dynamo-sale__product-image"
-                    loading="lazy"
-                  >
-                {%- else -%}
-                  <div class="dynamo-sale__product-placeholder">
-                    <span class="dynamo-sale__product-placeholder-text">Upload Product 2 Image</span>
-                  </div>
-                {%- endif -%}
-              </div>
-              {%- if section.settings.product_2_title != blank -%}
-                <p class="dynamo-sale__product-title">{{ section.settings.product_2_title }}</p>
-              {%- endif -%}
-              {%- if section.settings.product_2_subtitle != blank -%}
-                <p class="dynamo-sale__product-subtitle dynamo-sale__product-subtitle--featured">{{ section.settings.product_2_subtitle }}</p>
-              {%- endif -%}
-            </div>
-
-            {%- comment -%} Product 3 - Best Value {%- endcomment -%}
-            <div class="dynamo-sale__product">
-              <div class="dynamo-sale__product-card dynamo-sale__product-card--value">
-                {%- if section.settings.product_3_badge != blank -%}
-                  <span class="dynamo-sale__product-badge dynamo-sale__product-badge--value">{{ section.settings.product_3_badge }}</span>
-                {%- endif -%}
-                {%- if section.settings.product_3_image != blank -%}
-                  <img
-                    src="{{ section.settings.product_3_image | image_url: width: 600 }}"
-                    alt="{{ section.settings.product_3_title }}"
-                    class="dynamo-sale__product-image"
-                    loading="lazy"
-                  >
-                {%- else -%}
-                  <div class="dynamo-sale__product-placeholder">
-                    <span class="dynamo-sale__product-placeholder-text">Upload Product 3 Image</span>
-                  </div>
-                {%- endif -%}
-              </div>
-              {%- if section.settings.product_3_title != blank -%}
-                <p class="dynamo-sale__product-title">{{ section.settings.product_3_title }}</p>
-              {%- endif -%}
-              {%- if section.settings.product_3_subtitle != blank -%}
-                <p class="dynamo-sale__product-subtitle dynamo-sale__product-subtitle--value">{{ section.settings.product_3_subtitle }}</p>
-              {%- endif -%}
             </div>
           </div>
-        </div>
+          {%- assign first_tier = false -%}
+        {%- endif -%}
+      {%- endfor -%}
 
-        {%- comment -%} Pricing Options {%- endcomment -%}
-        <div class="dynamo-sale__pricing dynamo-animate-scale-in" style="animation-delay: 0.4s;">
-          <div class="dynamo-sale__pricing-decor dynamo-sale__pricing-decor--1"></div>
-          <div class="dynamo-sale__pricing-decor dynamo-sale__pricing-decor--2"></div>
-
-          <div class="dynamo-sale__pricing-content">
-            <div class="dynamo-sale__options" id="dynamo-price-options">
-              {%- comment -%} Option 1 {%- endcomment -%}
-              <button type="button" class="dynamo-sale__option" data-option="1">
-                <div class="dynamo-sale__option-inner">
-                  <div class="dynamo-sale__option-left">
-                    <div class="dynamo-sale__option-radio">
-                      <div class="dynamo-sale__option-radio-dot"></div>
-                    </div>
-                    <div class="dynamo-sale__option-details">
-                      <div class="dynamo-sale__option-name-row">
-                        <span class="dynamo-sale__option-name">{{ section.settings.option_1_name }}</span>
-                      </div>
-                      <p class="dynamo-sale__option-desc">{{ section.settings.option_1_desc }}</p>
-                    </div>
-                  </div>
-                  <div class="dynamo-sale__option-right">
-                    <div class="dynamo-sale__option-price">{{ section.settings.option_1_price }}</div>
-                    <div class="dynamo-sale__option-original">{{ section.settings.option_1_original }}</div>
-                    <div class="dynamo-sale__option-save">{{ section.settings.option_1_save }}</div>
-                  </div>
-                </div>
-              </button>
-
-              {%- comment -%} Option 2 - Selected by default {%- endcomment -%}
-              <button type="button" class="dynamo-sale__option dynamo-sale__option--selected" data-option="2">
-                <div class="dynamo-sale__option-inner">
-                  <div class="dynamo-sale__option-left">
-                    <div class="dynamo-sale__option-radio">
-                      <div class="dynamo-sale__option-radio-dot"></div>
-                    </div>
-                    <div class="dynamo-sale__option-details">
-                      <div class="dynamo-sale__option-name-row">
-                        <span class="dynamo-sale__option-name">{{ section.settings.option_2_name }}</span>
-                        {%- if section.settings.option_2_badge != blank -%}
-                          <span class="dynamo-sale__option-badge dynamo-sale__option-badge--seller">{{ section.settings.option_2_badge }}</span>
-                        {%- endif -%}
-                      </div>
-                      <p class="dynamo-sale__option-desc">{{ section.settings.option_2_desc }}</p>
-                    </div>
-                  </div>
-                  <div class="dynamo-sale__option-right">
-                    <div class="dynamo-sale__option-price">{{ section.settings.option_2_price }}</div>
-                    <div class="dynamo-sale__option-original">{{ section.settings.option_2_original }}</div>
-                    <div class="dynamo-sale__option-save">{{ section.settings.option_2_save }}</div>
-                  </div>
-                </div>
-              </button>
-
-              {%- comment -%} Option 3 {%- endcomment -%}
-              <button type="button" class="dynamo-sale__option" data-option="3">
-                <div class="dynamo-sale__option-inner">
-                  <div class="dynamo-sale__option-left">
-                    <div class="dynamo-sale__option-radio">
-                      <div class="dynamo-sale__option-radio-dot"></div>
-                    </div>
-                    <div class="dynamo-sale__option-details">
-                      <div class="dynamo-sale__option-name-row">
-                        <span class="dynamo-sale__option-name">{{ section.settings.option_3_name }}</span>
-                        {%- if section.settings.option_3_badge != blank -%}
-                          <span class="dynamo-sale__option-badge dynamo-sale__option-badge--value">{{ section.settings.option_3_badge }}</span>
-                        {%- endif -%}
-                      </div>
-                      <p class="dynamo-sale__option-desc">{{ section.settings.option_3_desc }}</p>
-                    </div>
-                  </div>
-                  <div class="dynamo-sale__option-right">
-                    <div class="dynamo-sale__option-price">{{ section.settings.option_3_price }}</div>
-                    <div class="dynamo-sale__option-original">{{ section.settings.option_3_original }}</div>
-                    <div class="dynamo-sale__option-save">{{ section.settings.option_3_save }}</div>
-                  </div>
-                </div>
-              </button>
-            </div>
-
-            {%- comment -%} CTA Buttons {%- endcomment -%}
-            <div class="dynamo-sale__cta">
-              {%- if section.settings.primary_btn_text != blank -%}
-                <a href="{{ section.settings.primary_btn_url }}" class="dynamo-sale__btn dynamo-sale__btn--primary" {% if section.settings.primary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                  {{ section.settings.primary_btn_text }}
-                </a>
-              {%- endif -%}
-
-              {%- if section.settings.secondary_btn_text != blank -%}
-                <a href="{{ section.settings.secondary_btn_url }}" class="dynamo-sale__btn dynamo-sale__btn--secondary" {% if section.settings.secondary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                  {{ section.settings.secondary_btn_text }}
-                </a>
-              {%- endif -%}
-            </div>
-          </div>
-        </div>
+      <div class="pricing-btns">
+        {%- if section.settings.primary_btn_text != blank -%}
+          <a href="{{ section.settings.primary_btn_url }}" {% if section.settings.primary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %} class="dynamo-btn dynamo-btn-pill dynamo-btn-full">{{ section.settings.primary_btn_text }}</a>
+        {%- endif -%}
+        {%- if section.settings.secondary_btn_text != blank -%}
+          <a href="{{ section.settings.secondary_btn_url }}" {% if section.settings.secondary_btn_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %} class="dynamo-btn dynamo-btn-amazon dynamo-btn-full">{{ section.settings.secondary_btn_text }}</a>
+        {%- endif -%}
       </div>
     </div>
   </div>
 </section>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const options = document.querySelectorAll('#dynamo-price-options .dynamo-sale__option');
-
-    options.forEach(option => {
-      option.addEventListener('click', function() {
-        options.forEach(opt => opt.classList.remove('dynamo-sale__option--selected'));
-        this.classList.add('dynamo-sale__option--selected');
+  (function(){
+    var card = document.getElementById('dynamo-tier-card-{{ section.id }}');
+    if (!card) return;
+    card.querySelectorAll('.tier').forEach(function(t) {
+      t.addEventListener('click', function() {
+        card.querySelectorAll('.tier').forEach(function(el) { el.classList.remove('sel'); });
+        t.classList.add('sel');
       });
     });
-  });
+  })();
 </script>
 
 {% schema %}
 {
-  "name": "Dynamo Product Sale",
+  "name": "Dynamo Pricing",
   "tag": "section",
-  "class": "dynamo-sale-section",
+  "class": "dynamo-pricing-section",
   "settings": [
     {
       "type": "header",
-      "content": "Sale Header"
+      "content": "Section Colors"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section Background Color",
+      "default": "#125b68"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading",
+      "label": "Section Heading",
       "default": "Valentine's Sale: 25% Off"
     },
     {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "options": [
+        { "value": "clamp(1.25rem, 3vw, 2rem)", "label": "Small" },
+        { "value": "clamp(1.5rem, 4vw, 2.5rem)", "label": "Medium" },
+        { "value": "clamp(1.75rem, 5vw, 3rem)", "label": "Large" }
+      ],
+      "default": "clamp(1.5rem, 4vw, 2.5rem)"
+    },
+    {
+      "type": "header",
+      "content": "Discount Badge"
+    },
+    {
       "type": "text",
-      "id": "discount_text",
-      "label": "Discount Text",
+      "id": "badge_label",
+      "label": "Badge Label",
+      "default": "Discount Applied"
+    },
+    {
+      "type": "text",
+      "id": "badge_value",
+      "label": "Badge Value",
       "default": "Automatically"
     },
     {
+      "type": "color",
+      "id": "badge_value_color",
+      "label": "Badge Value Color",
+      "default": "#ea5235"
+    },
+    {
+      "type": "header",
+      "content": "Features Card"
+    },
+    {
       "type": "text",
-      "id": "benefits_heading",
-      "label": "Benefits Heading",
+      "id": "features_title",
+      "label": "Features Card Title",
       "default": "Why Men Choose Delay Wipes:"
     },
     {
-      "type": "header",
-      "content": "Product 1 - Small Pack"
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Features Card Background",
+      "default": "#ffffff"
     },
     {
-      "type": "image_picker",
-      "id": "product_1_image",
-      "label": "Product 1 Image",
-      "info": "Recommended: 600x600px"
+      "type": "color",
+      "id": "card_text_color",
+      "label": "Features Card Text Color",
+      "default": "#484f56"
     },
     {
-      "type": "text",
-      "id": "product_1_title",
-      "label": "Product 1 Title",
-      "default": "Convenient 6-Pack"
+      "type": "color",
+      "id": "feat_title_color",
+      "label": "Features Title Color",
+      "default": "#125b68"
     },
     {
-      "type": "text",
-      "id": "product_1_subtitle",
-      "label": "Product 1 Subtitle",
-      "default": "Perfect for trying out"
+      "type": "select",
+      "id": "feat_title_size",
+      "label": "Features Title Size",
+      "options": [
+        { "value": "0.95rem", "label": "Small" },
+        { "value": "1.1rem", "label": "Medium" },
+        { "value": "1.25rem", "label": "Large" }
+      ],
+      "default": "1.1rem"
     },
     {
-      "type": "header",
-      "content": "Product 2 - Best Seller"
-    },
-    {
-      "type": "image_picker",
-      "id": "product_2_image",
-      "label": "Product 2 Image",
-      "info": "Recommended: 600x600px"
-    },
-    {
-      "type": "text",
-      "id": "product_2_title",
-      "label": "Product 2 Title",
-      "default": "18-Count Pack"
-    },
-    {
-      "type": "text",
-      "id": "product_2_subtitle",
-      "label": "Product 2 Subtitle",
-      "default": "Most Popular Choice"
-    },
-    {
-      "type": "text",
-      "id": "product_2_badge",
-      "label": "Product 2 Badge",
-      "default": "Best Seller"
+      "type": "select",
+      "id": "feat_text_size",
+      "label": "Feature Item Text Size",
+      "options": [
+        { "value": "0.75rem", "label": "Small" },
+        { "value": "0.85rem", "label": "Medium" },
+        { "value": "0.95rem", "label": "Large" }
+      ],
+      "default": "0.85rem"
     },
     {
       "type": "header",
-      "content": "Product 3 - Best Value"
+      "content": "Tier Card"
     },
     {
-      "type": "image_picker",
-      "id": "product_3_image",
-      "label": "Product 3 Image",
-      "info": "Recommended: 600x600px"
-    },
-    {
-      "type": "text",
-      "id": "product_3_title",
-      "label": "Product 3 Title",
-      "default": "36-Count Pack"
-    },
-    {
-      "type": "text",
-      "id": "product_3_subtitle",
-      "label": "Product 3 Subtitle",
-      "default": "Maximum Savings"
-    },
-    {
-      "type": "text",
-      "id": "product_3_badge",
-      "label": "Product 3 Badge",
-      "default": "Best Value"
-    },
-    {
-      "type": "header",
-      "content": "Pricing Option 1"
-    },
-    {
-      "type": "text",
-      "id": "option_1_name",
-      "label": "Option 1 Name",
-      "default": "6 Count"
-    },
-    {
-      "type": "text",
-      "id": "option_1_desc",
-      "label": "Option 1 Description",
-      "default": "Perfect for first-time use."
-    },
-    {
-      "type": "text",
-      "id": "option_1_price",
-      "label": "Option 1 Price",
-      "default": "$8.99"
-    },
-    {
-      "type": "text",
-      "id": "option_1_original",
-      "label": "Option 1 Original Price",
-      "default": "$11.99"
-    },
-    {
-      "type": "text",
-      "id": "option_1_save",
-      "label": "Option 1 Save Text",
-      "default": "SAVE 25%"
-    },
-    {
-      "type": "header",
-      "content": "Pricing Option 2 (Best Seller)"
-    },
-    {
-      "type": "text",
-      "id": "option_2_name",
-      "label": "Option 2 Name",
-      "default": "18 Count"
-    },
-    {
-      "type": "text",
-      "id": "option_2_desc",
-      "label": "Option 2 Description",
-      "default": "Our most popular pack for everyday control."
-    },
-    {
-      "type": "text",
-      "id": "option_2_price",
-      "label": "Option 2 Price",
-      "default": "$26.24"
-    },
-    {
-      "type": "text",
-      "id": "option_2_original",
-      "label": "Option 2 Original Price",
-      "default": "$34.99"
-    },
-    {
-      "type": "text",
-      "id": "option_2_save",
-      "label": "Option 2 Save Text",
-      "default": "SAVE 25%"
-    },
-    {
-      "type": "text",
-      "id": "option_2_badge",
-      "label": "Option 2 Badge",
-      "default": "BEST SELLER"
-    },
-    {
-      "type": "header",
-      "content": "Pricing Option 3 (Best Value)"
-    },
-    {
-      "type": "text",
-      "id": "option_3_name",
-      "label": "Option 3 Name",
-      "default": "36 Count"
-    },
-    {
-      "type": "text",
-      "id": "option_3_desc",
-      "label": "Option 3 Description",
-      "default": "Maximum supply, maximum confidence."
-    },
-    {
-      "type": "text",
-      "id": "option_3_price",
-      "label": "Option 3 Price",
-      "default": "$52.49"
-    },
-    {
-      "type": "text",
-      "id": "option_3_original",
-      "label": "Option 3 Original Price",
-      "default": "$69.99"
-    },
-    {
-      "type": "text",
-      "id": "option_3_save",
-      "label": "Option 3 Save Text",
-      "default": "SAVE 25%"
-    },
-    {
-      "type": "text",
-      "id": "option_3_badge",
-      "label": "Option 3 Badge",
-      "default": "BEST VALUE"
+      "type": "color",
+      "id": "tier_card_bg",
+      "label": "Tier Card Background",
+      "default": "#125b68"
     },
     {
       "type": "header",
@@ -1195,6 +426,18 @@
       "default": true
     },
     {
+      "type": "color",
+      "id": "primary_btn_bg",
+      "label": "Primary Button Background",
+      "default": "#ea5235"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_color",
+      "label": "Primary Button Text Color",
+      "default": "#ffffff"
+    },
+    {
       "type": "header",
       "content": "Secondary Button"
     },
@@ -1214,67 +457,103 @@
       "id": "secondary_btn_new_tab",
       "label": "Open in new tab",
       "default": true
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_bg",
+      "label": "Secondary Button Background",
+      "default": "#ffc107"
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_color",
+      "label": "Secondary Button Text Color",
+      "default": "#000000"
     }
   ],
   "blocks": [
     {
-      "type": "benefit",
-      "name": "Benefit",
+      "type": "feature",
+      "name": "Feature Item",
       "settings": [
         {
-          "type": "select",
+          "type": "text",
           "id": "icon",
-          "label": "Icon",
-          "options": [
-            { "value": "shield", "label": "Shield" },
-            { "value": "lock", "label": "Lock" },
-            { "value": "check", "label": "Check" },
-            { "value": "clock", "label": "Clock" }
-          ],
-          "default": "shield"
+          "label": "Icon (emoji or text)",
+          "default": "\u2713"
         },
         {
           "type": "text",
           "id": "text",
-          "label": "Benefit Text",
-          "default": "Clinically Tested & FDA Compliant"
+          "label": "Feature Text",
+          "default": "Feature description"
+        }
+      ]
+    },
+    {
+      "type": "tier",
+      "name": "Pricing Tier",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Tier Name",
+          "default": "6 Count"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description",
+          "default": "Perfect for first-time use."
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge Text (optional)"
+        },
+        {
+          "type": "select",
+          "id": "badge_style",
+          "label": "Badge Style",
+          "options": [
+            { "value": "best_seller", "label": "Best Seller (coral)" },
+            { "value": "best_value", "label": "Best Value (green)" }
+          ],
+          "default": "best_seller"
+        },
+        {
+          "type": "text",
+          "id": "sale_price",
+          "label": "Sale Price",
+          "default": "$8.99"
+        },
+        {
+          "type": "text",
+          "id": "original_price",
+          "label": "Original Price",
+          "default": "$11.99"
+        },
+        {
+          "type": "text",
+          "id": "save_text",
+          "label": "Save Text",
+          "default": "SAVE 25%"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Dynamo Product Sale",
-      "category": "Products",
+      "name": "Dynamo Pricing",
+      "category": "Product",
       "blocks": [
-        {
-          "type": "benefit",
-          "settings": {
-            "icon": "shield",
-            "text": "Clinically Tested & FDA Compliant"
-          }
-        },
-        {
-          "type": "benefit",
-          "settings": {
-            "icon": "lock",
-            "text": "Safe Formula - No Harmful Transfer"
-          }
-        },
-        {
-          "type": "benefit",
-          "settings": {
-            "icon": "check",
-            "text": "Discreet & Easy to Use"
-          }
-        },
-        {
-          "type": "benefit",
-          "settings": {
-            "icon": "clock",
-            "text": "Fast-Acting - Works in 5 Minutes"
-          }
-        }
+        { "type": "feature", "settings": { "icon": "\ud83d\udee1", "text": "Clinically Tested & FDA Compliant" } },
+        { "type": "feature", "settings": { "icon": "\ud83d\udd12", "text": "Safe Formula - No Harmful Transfer" } },
+        { "type": "feature", "settings": { "icon": "\u2713", "text": "Discreet & Easy to Use" } },
+        { "type": "feature", "settings": { "icon": "\u23f1", "text": "Fast-Acting - Works in 5 Minutes" } },
+        { "type": "tier", "settings": { "name": "6 Count", "description": "Perfect for first-time use.", "sale_price": "$8.99", "original_price": "$11.99", "save_text": "SAVE 25%" } },
+        { "type": "tier", "settings": { "name": "18 Count", "description": "Our most popular pack for regular use.", "badge": "BEST SELLER", "badge_style": "best_seller", "sale_price": "$26.24", "original_price": "$34.99", "save_text": "SAVE 25%" } },
+        { "type": "tier", "settings": { "name": "36 Count", "description": "Maximum supply, maximum savings.", "badge": "BEST VALUE", "badge_style": "best_value", "sale_price": "$52.49", "original_price": "$69.99", "save_text": "SAVE 25%" } }
       ]
     }
   ]
